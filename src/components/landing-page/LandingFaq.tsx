@@ -1,0 +1,64 @@
+"use client";
+
+import React, { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import SectionBadge from "@/components/SectionBadge";
+
+function FaqItem({ question, answer }: { question: string; answer: string }) {
+    const [isOpen, setIsOpen] = useState(false);
+    return (
+        <div className="border-b border-slate-200 dark:border-slate-800">
+            <button
+                className="w-full py-6 flex justify-between items-center text-left focus:outline-none"
+                onClick={() => setIsOpen(!isOpen)}
+            >
+                <span className="font-semibold text-lg text-slate-900 dark:text-white cursor-pointer">{question}</span>
+                <ChevronDown className={`w-5 h-5 cursor-pointer text-slate-500 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+            </button>
+            {isOpen && (
+                <div className="pb-6 text-slate-600 dark:text-slate-400 leading-relaxed">
+                    {answer}
+                </div>
+            )}
+        </div>
+    );
+}
+
+const LandingFaq = () => {
+    return (
+        <section
+            id="faq"
+            className="py-24 bg-white dark:bg-slate-900/30 border-t border-slate-200 dark:border-slate-800/50"
+        >
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="text-center mb-16">
+                    <SectionBadge text="FAQ" />
+                    <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mt-4 mb-4">
+                        Frequently Asked Questions
+                    </h2>
+                </div>
+
+                <div className="space-y-2">
+                    <FaqItem
+                        question="Does FluentDocs generate OpenAPI or Swagger specs?"
+                        answer="No. FluentDocs strictly focuses on non-reference documentation such as conceptual guides, onboarding steps, tutorials, and operational runbooks. We complement existing auto-generated reference docs by managing the human-written context around them."
+                    />
+                    <FaqItem
+                        question="How does During Release monitoring work?"
+                        answer="FluentDocs connects to your GitHub repositories via a GitHub App. It listens to pull_request events, analyzes diffs, and checks for API signature modifications or breaking changes. If an impact is detected, it posts a PR comment with an AI-generated starter draft for the impacted documentation."
+                    />
+                    <FaqItem
+                        question="Will this replace my technical writers?"
+                        answer="No. FluentDocs is an automated control layer designed to supercharge writers and engineers. By detecting drift and generating starter drafts, writers spend less time hunting down code changes and more time refining narrative and architecture overviews."
+                    />
+                    <FaqItem
+                        question="Can it monitor our support tickets?"
+                        answer="Yes! Post-release monitoring integrates with Zendesk, Discord, Slack, and Gmail. When it detects a high density of similar inquiries, it triggers a suggestion card in your dashboard to update your FAQs or troubleshooting guides."
+                    />
+                </div>
+            </div>
+        </section>
+    );
+};
+
+export default LandingFaq;
