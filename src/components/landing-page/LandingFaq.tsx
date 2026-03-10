@@ -55,6 +55,10 @@ const LandingFaq = () => {
                         question="Can it monitor our support tickets?"
                         answer="Yes! Post-release monitoring integrates with Zendesk, Discord, Slack, and Gmail. When it detects a high density of similar inquiries, it triggers a suggestion card in your dashboard to update your FAQs or troubleshooting guides."
                     />
+                    <FaqItem
+                        question="Does FluentDocs store my source code?"
+                        answer="No. FluentDocs never stores your full source code or clones your repositories. We index lightweight code identifiers — function names, endpoint paths, type signatures — to build traceability links between your code and documentation. Documentation page content is indexed for gap detection. All data is encrypted at rest and in transit, and you can revoke access at any time from your GitHub App settings."
+                    />
                 </div>
             </div>
         </section>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Github, ArrowLeft, ShieldCheck, Zap, Lock } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
+import { signIn } from "next-auth/react";
 import Button from "@/components/Button";
 
 export default function AuthPage() {
@@ -49,6 +50,7 @@ export default function AuthPage() {
                     <div className="space-y-4">
                         <Button
                             variant="outline"
+                            onClick={() => signIn("github", { callbackUrl: "/onboarding" })}
                             className="w-full h-12 justify-center gap-3 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all font-medium text-slate-900 dark:text-white"
                         >
                             <Github className="w-5 h-5" />
@@ -56,6 +58,7 @@ export default function AuthPage() {
                         </Button>
                         <Button
                             variant="outline"
+                            onClick={() => signIn("google", { callbackUrl: "/onboarding" })}
                             className="w-full h-12 justify-center gap-3 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all font-medium text-slate-900 dark:text-white"
                         >
                             <FcGoogle className="w-5 h-5" />
@@ -77,7 +80,7 @@ export default function AuthPage() {
                                 <ShieldCheck className="w-3 h-3 text-blue-600 dark:text-blue-400" />
                             </div>
                             <p className="text-xs text-slate-600 dark:text-slate-400 leading-tight">
-                                <span className="font-semibold text-slate-900 dark:text-white">Bank-level security.</span> Your data is encrypted and we never store your code.
+                                <span className="font-semibold text-slate-900 dark:text-white">Privacy-first design.</span> We index code identifiers for traceability — your full source code is never stored. All data is encrypted.
                             </p>
                         </div>
                         <div className="flex items-start gap-3">

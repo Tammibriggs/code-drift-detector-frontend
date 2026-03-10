@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Check, ArrowRight, ArrowLeft } from "lucide-react";
 import Button from "@/components/Button";
 import StepInstallApp from "@/components/onboarding/StepInstallApp";
-import StepRepoMapping from "@/components/onboarding/StepRepoMapping";
+import StepRepoMapping, { RepoConfig } from "@/components/onboarding/StepRepoMapping";
 import StepSupportSignals from "@/components/onboarding/StepSupportSignals";
 import StepFirstScan from "@/components/onboarding/StepFirstScan";
 
@@ -19,7 +19,49 @@ const OnboardingWizard = () => {
     const [currentStep, setCurrentStep] = useState(1);
     const [completedSteps, setCompletedSteps] = useState<number[]>([]);
 
+    // Lifted State
+    const [isAppInstalled, setIsAppInstalled] = useState(false);
+    const [repos, setRepos] = useState<RepoConfig[]>([]);
+
+    const isStepValid = () => {
+        switch (currentStep) {
+            case 1:
+                return isAppInstalled;
+            case 2:
+                const selectedRepos = repos.filter((r) => r.selected);
+                if (selectedRepos.length === 0) return false;
+
+                // All selected repos must have a valid configuration
+                return selectedRepos.every((repo) => {
+                    // Must have at least one target config
+                    if (repo.targetConfigs.length === 0) return false;
+
+                    // Every target config must have a strategy and at least one watched path
+                    return repo.targetConfigs.every((tc) => {
+                        const hasBasicInfo = tc.versionStrategy && tc.watchedPaths.length > 0;
+                        if (!hasBasicInfo) return false;
+
+                        // Branch and Directory strategies require version names
+                        if (tc.versionStrategy === "branch" || tc.versionStrategy === "directory") {
+                            return !!tc.sourceVersionName && !!tc.targetVersionName;
+                        }
+
+                        return true;
+                    });
+                });
+            case 3:
+                return true; // Optional step
+            case 4:
+                return true;
+            default:
+                return true;
+        }
+    };
+
+    const isContinueDisabled = !isStepValid();
+
     const goToNext = () => {
+        if (isContinueDisabled) return;
         if (currentStep < 4) {
             setCompletedSteps((prev) =>
                 prev.includes(currentStep) ? prev : [...prev, currentStep]
@@ -37,13 +79,23 @@ const OnboardingWizard = () => {
     const renderStep = () => {
         switch (currentStep) {
             case 1:
-                return <StepInstallApp />;
+                return (
+                    <StepInstallApp
+                        isInstalled={isAppInstalled}
+                        setIsInstalled={setIsAppInstalled}
+                    />
+                );
             case 2:
-                return <StepRepoMapping />;
+                return (
+                    <StepRepoMapping
+                        repos={repos}
+                        setRepos={setRepos}
+                    />
+                );
             case 3:
                 return <StepSupportSignals />;
             case 4:
-                return <StepFirstScan />;
+                return <StepFirstScan repos={repos} />;
             default:
                 return null;
         }
@@ -82,18 +134,18 @@ const OnboardingWizard = () => {
                                             if (isCompleted || isPast) setCurrentStep(step.number);
                                         }}
                                         className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all duration-200 cursor-pointer ${isCurrent
-                                                ? "bg-blue-50 dark:bg-blue-500/10 ring-1 ring-blue-200 dark:ring-blue-500/30"
-                                                : isCompleted || isPast
-                                                    ? "hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                                                    : "opacity-50 cursor-default"
+                                            ? "bg-blue-50 dark:bg-blue-500/10 ring-1 ring-blue-200 dark:ring-blue-500/30"
+                                            : isCompleted || isPast
+                                                ? "hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                                                : "opacity-50 cursor-default"
                                             }`}
                                     >
                                         <div
                                             className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 transition-all duration-200 ${isCompleted
-                                                    ? "bg-emerald-500 text-white"
-                                                    : isCurrent
-                                                        ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                                                        : "bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400"
+                                                ? "bg-emerald-500 text-white"
+                                                : isCurrent
+                                                    ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
+                                                    : "bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400"
                                                 }`}
                                         >
                                             {isCompleted ? (
@@ -105,8 +157,8 @@ const OnboardingWizard = () => {
                                         <div className="hidden sm:block text-left">
                                             <p
                                                 className={`text-xs font-semibold leading-tight ${isCurrent
-                                                        ? "text-blue-700 dark:text-blue-400"
-                                                        : "text-slate-700 dark:text-slate-300"
+                                                    ? "text-blue-700 dark:text-blue-400"
+                                                    : "text-slate-700 dark:text-slate-300"
                                                     }`}
                                             >
                                                 {step.label}
@@ -119,8 +171,8 @@ const OnboardingWizard = () => {
                                     {index < STEPS.length - 1 && (
                                         <div
                                             className={`flex-1 h-0.5 rounded-full transition-colors duration-300 ${isPast || isCompleted
-                                                    ? "bg-emerald-400 dark:bg-emerald-500"
-                                                    : "bg-slate-200 dark:bg-slate-700"
+                                                ? "bg-emerald-400 dark:bg-emerald-500"
+                                                : "bg-slate-200 dark:bg-slate-700"
                                                 }`}
                                         />
                                     )}
@@ -156,7 +208,11 @@ const OnboardingWizard = () => {
                             </Button>
                         )}
                         {currentStep < 4 ? (
-                            <Button variant="primary" onClick={goToNext}>
+                            <Button
+                                variant="primary"
+                                onClick={goToNext}
+                                disabled={isContinueDisabled}
+                            >
                                 Continue
                                 <ArrowRight className="w-4 h-4" />
                             </Button>

@@ -1,11 +1,68 @@
 "use client";
 
-import React, { useState } from "react";
-import { Github, CheckCircle2, ExternalLink, Shield } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Github, CheckCircle2, ExternalLink, Shield, Loader2 } from "lucide-react";
 import Button from "@/components/Button";
+import Image from "next/image";
 
-const StepInstallApp = () => {
-    const [isInstalled, setIsInstalled] = useState(false);
+interface OrgInfo {
+    name: string;
+    avatarUrl: string;
+}
+
+interface StepInstallAppProps {
+    isInstalled: boolean;
+    setIsInstalled: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+const StepInstallApp = ({ isInstalled, setIsInstalled }: StepInstallAppProps) => {
+    const [isChecking, setIsChecking] = useState(true);
+    const [orgInfo, setOrgInfo] = useState<OrgInfo | null>(null);
+
+    // On mount, check if the user already has a GitHub App installation
+    useEffect(() => {
+        const checkInstallation = async () => {
+            try {
+                const res = await fetch("/api/github/status");
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.installed) {
+                        setIsInstalled(true);
+                        setOrgInfo({ name: data.orgName, avatarUrl: data.avatarUrl });
+                    }
+                }
+            } catch (error) {
+                console.error("Error checking installation status:", error);
+            } finally {
+                setIsChecking(false);
+            }
+        };
+
+        checkInstallation();
+    }, [setIsInstalled]);
+
+    // Redirect user to the GitHub App installation page
+    const handleInstall = () => {
+        const appSlug = process.env.NEXT_PUBLIC_GITHUB_APP_SLUG;
+        if (appSlug) {
+            window.location.href = `https://github.com/apps/${appSlug}/installations/new`;
+        } else {
+            // Fallback: If app slug isn't set, open a generic GitHub Apps page
+            console.error("NEXT_PUBLIC_GITHUB_APP_SLUG is not set.");
+            alert("GitHub App is not configured. Please contact support.");
+        }
+    };
+
+    if (isChecking) {
+        return (
+            <div className="flex flex-col items-center justify-center py-20">
+                <Loader2 className="w-8 h-8 text-blue-500 animate-spin mb-4" />
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                    Checking for existing GitHub App installation...
+                </p>
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-8">
@@ -37,7 +94,7 @@ const StepInstallApp = () => {
                             <Button
                                 variant="primary"
                                 size="lg"
-                                onClick={() => setIsInstalled(true)}
+                                onClick={handleInstall}
                             >
                                 <Github className="w-5 h-5" />
                                 Install FluentDocs on GitHub
@@ -53,17 +110,27 @@ const StepInstallApp = () => {
                                 Successfully connected!
                             </h3>
 
-                            {/* Mock Org Card */}
+                            {/* Organization Card */}
                             <div className="mt-4 flex items-center gap-4 px-6 py-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700">
-                                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white font-bold text-lg shadow-md">
-                                    A
-                                </div>
+                                {orgInfo?.avatarUrl ? (
+                                    <Image
+                                        src={orgInfo.avatarUrl}
+                                        alt={orgInfo.name || "Organization"}
+                                        width={48}
+                                        height={48}
+                                        className="rounded-xl shadow-md"
+                                    />
+                                ) : (
+                                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white font-bold text-lg shadow-md">
+                                        {(orgInfo?.name || "O")[0].toUpperCase()}
+                                    </div>
+                                )}
                                 <div className="text-left">
                                     <p className="font-semibold text-slate-900 dark:text-white">
-                                        Acme Corp
+                                        {orgInfo?.name || "Your Organization"}
                                     </p>
                                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                                        12 repositories available
+                                        GitHub App installed
                                     </p>
                                 </div>
                                 <CheckCircle2 className="w-5 h-5 text-emerald-500 ml-auto" />
@@ -74,14 +141,43 @@ const StepInstallApp = () => {
             </div>
 
             {/* Permissions Info */}
-            <div className="flex items-start gap-4 p-5 bg-blue-50/50 dark:bg-blue-500/5 rounded-xl border border-blue-100 dark:border-blue-500/10">
-                <Shield className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5 shrink-0" />
-                <div>
-                    <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        Minimal permissions, maximum security
+            <div className="p-6 bg-blue-50/50 dark:bg-blue-500/5 rounded-2xl border border-blue-100 dark:border-blue-500/20 space-y-5">
+                <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-500/20 flex items-center justify-center shrink-0">
+                        <Shield className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                    </div>
+                    <p className="text-base font-bold text-slate-800 dark:text-slate-200">
+                        Why we need these permissions
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                        FluentDocs only requests read access to code and pull requests. We never push code to your repositories without explicit approval.
+                </div>
+
+                <ul className="space-y-3.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    <li className="flex items-start gap-3">
+                        <span className="font-bold text-slate-700 dark:text-slate-300 shrink-0 w-40">Contents (R&W)</span>
+                        <span>Analyzes code to detect undocumented changes; suggests updates via pull requests.</span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                        <span className="font-bold text-slate-700 dark:text-slate-300 shrink-0 w-40">Pull Requests (R&W)</span>
+                        <span>Checks PR diffs for documentation impact and leaves automated review suggestions.</span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                        <span className="font-bold text-slate-700 dark:text-slate-300 shrink-0 w-40">Issues (Read Only)</span>
+                        <span>Scan issue discussions for support signals that reveal documentation gaps.</span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                        <span className="font-bold text-slate-700 dark:text-slate-300 shrink-0 w-40">Checks (R&W)</span>
+                        <span>Used to optionally prevent merging pull requests when a documentation gap is detected.</span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                        <span className="font-bold text-slate-700 dark:text-slate-300 shrink-0 w-40">Metadata (Read Only)</span>
+                        <span>Required by GitHub for all apps. Lets us list your repositories and receive webhook events. </span>
+                    </li>
+                </ul>
+
+                <div className="mt-2 p-4 bg-emerald-50 dark:bg-emerald-500/5 border border-emerald-100 dark:border-emerald-500/10 rounded-xl flex items-center gap-3">
+                    {/* <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" /> */}
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">
+                        <span className="text-emerald-700 dark:text-emerald-400">We never push code without your explicit approval.</span>
                     </p>
                 </div>
             </div>

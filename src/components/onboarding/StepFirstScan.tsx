@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import {
     Scan,
     GitBranch,
@@ -13,6 +15,7 @@ import {
     Loader2,
 } from "lucide-react";
 import Button from "@/components/Button";
+import { RepoConfig } from "@/components/onboarding/StepRepoMapping";
 
 type ScanResult = {
     id: string;
@@ -70,12 +73,51 @@ const SEVERITY_STYLES = {
     },
 };
 
-const StepFirstScan = () => {
-    const [scanState, setScanState] = useState<"idle" | "scanning" | "complete">("idle");
+interface StepFirstScanProps {
+    repos: RepoConfig[];
+}
 
-    const startScan = () => {
-        setScanState("scanning");
-        setTimeout(() => setScanState("complete"), 2500);
+const StepFirstScan = ({ repos }: StepFirstScanProps) => {
+    const [scanState, setScanState] = useState<"idle" | "saving" | "scanning" | "complete" | "error">("idle");
+    const [errorMessage, setErrorMessage] = useState("");
+    const { update: updateSession } = useSession();
+    const router = useRouter();
+
+    const startScan = async () => {
+        setScanState("saving");
+
+        try {
+            // Only send repos that are selected
+            const selectedRepos = repos.filter((r) => r.selected);
+
+            if (selectedRepos.length === 0) {
+                setErrorMessage("No repositories selected. Please go back and select at least one.");
+                setScanState("error");
+                return;
+            }
+
+            const response = await fetch("/api/repos/mapping", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ repos: selectedRepos }),
+            });
+
+            if (!response.ok) {
+                const data = await response.json();
+                throw new Error(data.message || "Failed to save repository mappings.");
+            }
+
+            // Move to scanning phase once saved
+            setScanState("scanning");
+
+            // Mock scan delay for MVP
+            setTimeout(() => setScanState("complete"), 2500);
+
+        } catch (error: any) {
+            console.error("Error starting scan:", error);
+            setErrorMessage(error.message || "An unexpected error occurred.");
+            setScanState("error");
+        }
     };
 
     return (
@@ -129,10 +171,10 @@ const StepFirstScan = () => {
                             <Scan className="w-10 h-10 text-blue-600 dark:text-blue-400" />
                         </div>
                         <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">
-                            Ready to scan
+                            Ready to scan and save configuration
                         </h3>
                         <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm mb-8">
-                            We&apos;ll check your repositories for undocumented API changes, missing guides, and documentation drift.
+                            We&apos;ll save your repository mapping configuration and run an initial check for documentation drift.
                         </p>
                         <Button variant="glow" size="lg" onClick={startScan}>
                             <Scan className="w-5 h-5" />
@@ -142,16 +184,35 @@ const StepFirstScan = () => {
                 </div>
             )}
 
-            {scanState === "scanning" && (
+            {scanState === "error" && (
+                <div className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-2xl p-12 shadow-sm flex flex-col items-center text-center">
+                    <div className="w-20 h-20 rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center mb-6 ring-1 ring-red-200 dark:ring-red-500/30">
+                        <AlertTriangle className="w-10 h-10 text-red-600 dark:text-red-400" />
+                    </div>
+                    <h3 className="text-lg font-semibold text-red-900 dark:text-red-400 mb-2">
+                        Configuration Error
+                    </h3>
+                    <p className="text-sm text-red-700 dark:text-red-300 max-w-sm mb-8">
+                        {errorMessage}
+                    </p>
+                    <Button variant="outline" size="lg" onClick={() => setScanState("idle")}>
+                        Try Again
+                    </Button>
+                </div>
+            )}
+
+            {(scanState === "saving" || scanState === "scanning") && (
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 shadow-sm flex flex-col items-center text-center">
                     <div className="w-20 h-20 rounded-2xl bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center mb-6 ring-1 ring-blue-200 dark:ring-blue-500/30">
                         <Loader2 className="w-10 h-10 text-blue-600 dark:text-blue-400 animate-spin" />
                     </div>
                     <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">
-                        Scanning repositories...
+                        {scanState === "saving" ? "Saving configuration..." : "Scanning repositories..."}
                     </h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm mb-6">
-                        Analyzing pull requests, checking API surface changes, and detecting documentation gaps.
+                        {scanState === "saving"
+                            ? "Finalizing your mapping and preparing the data..."
+                            : "Analyzing pull requests, checking API surface changes, and detecting documentation gaps."}
                     </p>
                     <div className="w-64 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                         <div className="h-full bg-gradient-to-r from-blue-600 to-cyan-500 rounded-full animate-pulse w-2/3" />
@@ -204,6 +265,24 @@ const StepFirstScan = () => {
                             );
                         })}
                     </div>
+                </div>
+            )}
+
+            {/* Go to Dashboard CTA - shown only when scan is complete */}
+            {scanState === "complete" && (
+                <div className="flex justify-center">
+                    <Button
+                        variant="glow"
+                        size="lg"
+                        onClick={async () => {
+                            // Refresh the session to pick up the isOnboarded flag
+                            await updateSession();
+                            router.push("/dashboard");
+                        }}
+                    >
+                        Go to Dashboard
+                        <ArrowRight className="w-5 h-5" />
+                    </Button>
                 </div>
             )}
 

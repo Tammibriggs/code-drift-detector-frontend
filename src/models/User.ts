@@ -27,7 +27,7 @@ const userSchema = new Schema<IUser>(
     { timestamps: true }
 );
 
-userSchema.index({ email: 1 });
+// userSchema.index({ email: 1 }); (Removed because unique: true on the field creates this)
 userSchema.index({ googleId: 1 }, { sparse: true });
 userSchema.index({ vcsId: 1 }, { sparse: true });
 

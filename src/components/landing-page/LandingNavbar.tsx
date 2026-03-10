@@ -3,8 +3,9 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Github, Sun, Moon } from "lucide-react";
+import { Github, Sun, Moon, LayoutDashboard, LogOut } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useSession, signOut } from "next-auth/react";
 
 function ThemeToggle() {
     const [mounted, setMounted] = useState(false);
@@ -30,9 +31,7 @@ function ThemeToggle() {
 }
 
 const LandingNavbar = () => {
-    // Logic for session and auth is removed as per "Focus on only UI"
-    // Using placeholders for session state
-    const session = null;
+    const { data: session } = useSession();
 
     return (
         <nav className="fixed top-0 w-full z-50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/50 transition-colors duration-300">
@@ -78,23 +77,35 @@ const LandingNavbar = () => {
                     <ThemeToggle />
                     <div className="flex items-center gap-3 px-3 py-1.5 bg-slate-100 dark:bg-slate-900/50 rounded-full border border-slate-200 dark:border-slate-800/50">
                         {session ? (
-                            <>
-                                <Image
-                                    src={(session as any).user?.image || "/default-avatar.png"}
-                                    alt="User Avatar"
-                                    width={24}
-                                    height={24}
-                                    className="rounded-full ring-1 ring-slate-200 dark:ring-slate-700"
-                                />
-                                <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                                    {(session as any).user?.name}
-                                </span>
-                                <button
-                                    className="text-sm cursor-pointer font-medium text-slate-500 hover:text-slate-700 dark:text-gray-400 dark:hover:text-gray-200"
+                            <div className="flex items-center gap-4">
+                                <Link
+                                    href={(session.user as any)?.isOnboarded ? "/dashboard" : "/onboarding"}
+                                    className="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors flex items-center gap-2"
                                 >
-                                    Sign out
-                                </button>
-                            </>
+                                    <LayoutDashboard className="w-4 h-4" />
+                                    {(session.user as any)?.isOnboarded ? "Dashboard" : "Onboarding"}
+                                </Link>
+                                <div className="h-4 w-px bg-slate-200 dark:bg-slate-800" />
+                                <div className="flex items-center gap-2 group cursor-pointer relative">
+                                    <Image
+                                        src={session.user?.image || "/default-avatar.png"}
+                                        alt="User Avatar"
+                                        width={28}
+                                        height={28}
+                                        className="rounded-full ring-2 ring-slate-100 dark:ring-slate-800 overflow-hidden"
+                                    />
+                                    <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                                        {session.user?.name?.split(' ')[0]}
+                                    </span>
+                                    <button
+                                        onClick={() => signOut({ callbackUrl: "/" })}
+                                        className="ml-2 p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all"
+                                        title="Sign out"
+                                    >
+                                        <LogOut className="w-4 h-4" />
+                                    </button>
+                                </div>
+                            </div>
                         ) : (
                             <Link
                                 href="/auth"

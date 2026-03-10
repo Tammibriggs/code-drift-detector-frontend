@@ -29,7 +29,7 @@ const organizationSchema = new Schema<IOrganization>(
     { timestamps: true }
 );
 
-organizationSchema.index({ slug: 1 });
+// organizationSchema.index({ slug: 1 }); (Removed because unique: true on the field creates this)
 organizationSchema.index({ ownerId: 1 });
 organizationSchema.index({ vcsInstallationId: 1 });
 

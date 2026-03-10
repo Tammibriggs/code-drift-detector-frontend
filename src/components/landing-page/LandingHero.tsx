@@ -2,12 +2,13 @@
 
 import React from "react";
 import Link from "next/link";
-import { Layout, Github, Code, ArrowRight } from "lucide-react";
+import { Layout, Github, Code, ArrowRight, LayoutDashboard, Rocket } from "lucide-react";
 import Button from "@/components/Button";
+import { useSession } from "next-auth/react";
 
 const LandingHero = () => {
-    // Logic for session and setup is removed as per "Focus on only UI"
-    const session = null;
+    const { data: session } = useSession();
+    const onboarded = (session?.user as any)?.isOnboarded;
 
     return (
         <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
@@ -20,7 +21,7 @@ const LandingHero = () => {
                 <div className="grid lg:grid-cols-2 gap-12 items-center">
                     <div className="text-left">
                         <h1 className="text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-6 leading-tight">
-                            Catch undocumented changes <br className="hidden lg:block" />
+                            Catch documentation drifts <br className="hidden lg:block" />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-blue-400 dark:via-cyan-400 dark:to-blue-400 animate-gradient-x">
                                 before they reach production.
                             </span>
@@ -30,14 +31,34 @@ const LandingHero = () => {
                         </p>
 
                         <div className="flex flex-wrap gap-4 mb-12 lg:mb-0">
-                            <Link href="/auth">
-                                <Button
-                                    className="cursor-pointer whitespace-nowrap bg-blue-600 hover:bg-blue-700 text-white shadow-xl shadow-blue-600/20 h-14 px-8 rounded-2xl group"
-                                >
-                                    Start Free Trial
-                                    <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                                </Button>
-                            </Link>
+                            {session ? (
+                                <Link href={onboarded ? "/dashboard" : "/onboarding"}>
+                                    <Button
+                                        className="cursor-pointer whitespace-nowrap bg-blue-600 hover:bg-blue-700 text-white shadow-xl shadow-blue-600/20 h-14 px-8 rounded-2xl group flex items-center gap-2"
+                                    >
+                                        {onboarded ? (
+                                            <>
+                                                Go to Dashboard
+                                                <LayoutDashboard className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                                            </>
+                                        ) : (
+                                            <>
+                                                Continue Onboarding
+                                                <Rocket className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                                            </>
+                                        )}
+                                    </Button>
+                                </Link>
+                            ) : (
+                                <Link href="/auth">
+                                    <Button
+                                        className="cursor-pointer whitespace-nowrap bg-blue-600 hover:bg-blue-700 text-white shadow-xl shadow-blue-600/20 h-14 px-8 rounded-2xl group"
+                                    >
+                                        Start Free Trial
+                                        <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                                    </Button>
+                                </Link>
+                            )}
                         </div>
                     </div>
 
