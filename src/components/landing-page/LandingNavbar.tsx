@@ -74,7 +74,7 @@ const LandingNavbar = () => {
                     </a>
                 </div>
                 <div className="flex items-center gap-3">
-                    <ThemeToggle />
+                    {/* <ThemeToggle /> */}
                     <div className="flex items-center gap-3 px-3 py-1.5 bg-slate-100 dark:bg-slate-900/50 rounded-full border border-slate-200 dark:border-slate-800/50">
                         {session ? (
                             <div className="flex items-center gap-4">

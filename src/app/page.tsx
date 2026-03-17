@@ -1,8 +1,9 @@
 import { Metadata } from "next";
 import LandingNavbar from "@/components/landing-page/LandingNavbar";
 import LandingHero from "@/components/landing-page/LandingHero";
+import LandingDocTypes from "@/components/landing-page/LandingDocTypes";
+import LandingQuote from "@/components/landing-page/LandingQuote";
 import LandingProblem from "@/components/landing-page/LandingProblem";
-import LandingPillars from "@/components/landing-page/LandingPillars";
 import LandingWorkflow from "@/components/landing-page/LandingWorkflow";
 import LandingTestimonials from "@/components/landing-page/LandingTestimonials";
 import LandingEcosystem from "@/components/landing-page/LandingEcosystem";
@@ -21,12 +22,13 @@ export default function Home() {
       <LandingNavbar />
       <main>
         <LandingHero />
+        <LandingDocTypes />
+        <LandingQuote />
         <LandingProblem />
-        <LandingPillars />
         <LandingWorkflow />
-        <LandingTestimonials />
+        {/* <LandingTestimonials /> */}
         <LandingEcosystem />
-        <LandingPricing />
+        {/* <LandingPricing /> */}
         <LandingFaq />
       </main>
       <LandingFooter />

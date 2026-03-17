@@ -11,7 +11,7 @@ const LandingHero = () => {
     const onboarded = (session?.user as any)?.isOnboarded;
 
     return (
-        <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
+        <section className="relative pt-32 pb-16 lg:pt-48 lg:pb-20 overflow-hidden">
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-7xl z-0 pointer-events-none">
                 <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-600/5 dark:bg-blue-600/10 rounded-full blur-[100px]" />
                 <div className="absolute top-20 right-1/4 w-64 h-64 bg-cyan-500/5 dark:bg-cyan-500/10 rounded-full blur-[80px]" />
@@ -21,13 +21,14 @@ const LandingHero = () => {
                 <div className="grid lg:grid-cols-2 gap-12 items-center">
                     <div className="text-left">
                         <h1 className="text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-6 leading-tight">
-                            Catch documentation drifts <br className="hidden lg:block" />
+                            Catch undocumented changes <br className="hidden lg:block" />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-blue-400 dark:via-cyan-400 dark:to-blue-400 animate-gradient-x">
                                 before they reach production.
                             </span>
                         </h1>
                         <p className="text-lg lg:text-xl text-slate-600 dark:text-slate-400 mb-10 leading-relaxed max-w-xl">
-                            FluentDocs is a documentation integrity system that detects documentation gaps during pull requests, flags impacted APIs, and generates structured updates so every release ships with accurate documentation.
+                            FluentDocs is a documentation integrity system that integrates with CI to prevent documentation drift by detecting impacted docs during pull requests, suggesting updates and optionally preventing merge.
+                            {/* FluentDocs is a documentation integrity system that detects documentation drifts during pull requests, flags impacted docs, and generates structured updates so every release ships with accurate documentation. */}
                         </p>
 
                         <div className="flex flex-wrap gap-4 mb-12 lg:mb-0">

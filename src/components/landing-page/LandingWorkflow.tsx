@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { GitBranch, FileText, RefreshCw } from "lucide-react";
+import { GitBranch, FileText, RefreshCw, Target } from "lucide-react";
 import SectionBadge from "@/components/SectionBadge";
 
 const LandingWorkflow = () => {
@@ -26,7 +26,7 @@ const LandingWorkflow = () => {
                             <div className="md:text-right md:pr-16 order-2 md:order-1">
                                 <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">1. PR Enforcement</h3>
                                 <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-lg">
-                                    Automatically analyze code diffs in pull requests and detect impacted public APIs, missing migration guides, and outdated references. Flag gaps before merge so undocumented changes never reach production.
+                                    Automatically analyze code diffs in pull requests and detect impacted public APIs, missing migration guides, etc. and flag gaps before merge so undocumented changes never reach production.
                                 </p>
                             </div>
                             <div className="relative md:static order-1 md:order-2 flex justify-start md:justify-center">
@@ -49,25 +49,41 @@ const LandingWorkflow = () => {
                             <div className="md:text-left md:pl-16 order-2 md:order-3">
                                 <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">2. Context-Aware Drafting</h3>
                                 <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-lg">
-                                    Generate structured draft updates based on code diffs and PR context. Provide migration guides, revised usage examples, and troubleshooting sections aligned with the actual change.
+                                    Generate structured draft updates based on code diffs, PR context, deep repository understanding, and Agent instructions. Provide migration guides, revised usage examples, and claims aligned with the actual change.
                                 </p>
                             </div>
                         </div>
 
                         <div className="relative grid md:grid-cols-[1fr_auto_1fr] items-center gap-8 md:gap-0 group">
                             <div className="md:text-right md:pr-16 order-2 md:order-1">
-                                <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">3. Signal Detection</h3>
+                                <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">3. Continuous Improvement</h3>
                                 <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-lg">
-                                    Monitor GitHub issues and support channels for recurring confusion after release. Correlate user signals with recent code changes and highlight documentation that requires revision.
+                                    Continuously improve detection accuracy by removing weak links and linking more parts of the docs to code. Every manually added link triggers a semantic search to find and link similar sections, creating an accuracy flywheel that grows smarter over time.
                                 </p>
                             </div>
+                            <div className="relative md:static order-1 md:order-2 flex justify-start md:justify-center">
+                                <div className="w-16 h-16 rounded-2xl bg-white dark:bg-slate-900 border-2 border-emerald-500/20 shadow-2xl flex items-center justify-center z-20 group-hover:scale-110 transition-transform duration-300">
+                                    <Target className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
+                                    <div className="absolute -inset-2 bg-emerald-500/20 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
+                                </div>
+                            </div>
+                            <div className="hidden md:block order-3" />
+                        </div>
+
+                        <div className="relative grid md:grid-cols-[1fr_auto_1fr] items-center gap-8 md:gap-0 group">
+                            <div className="hidden md:block order-1" />
                             <div className="relative md:static order-1 md:order-2 flex justify-start md:justify-center">
                                 <div className="w-16 h-16 rounded-2xl bg-white dark:bg-slate-900 border-2 border-cyan-500/20 shadow-2xl flex items-center justify-center z-20 group-hover:scale-110 transition-transform duration-300">
                                     <RefreshCw className="w-8 h-8 text-cyan-600 dark:text-cyan-400" />
                                     <div className="absolute -inset-2 bg-cyan-500/20 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
                                 </div>
                             </div>
-                            <div className="hidden md:block order-3" />
+                            <div className="md:text-left md:pl-16 order-2 md:order-3">
+                                <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">4. Signal Detection</h3>
+                                <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-lg">
+                                    Monitor GitHub issues and support channels for recurring confusion after release. Correlate user signals with recent code changes and highlight documentation that requires revision.
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>
