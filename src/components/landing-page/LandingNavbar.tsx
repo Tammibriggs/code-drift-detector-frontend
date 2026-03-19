@@ -48,23 +48,18 @@ const LandingNavbar = () => {
                     </span>
                 </Link>
                 <div className="hidden md:flex items-center gap-8">
-                    <a
-                        href="#pillars"
-                        className="text-xs font-bold uppercase tracking-widest text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                    >
-                        Platform
-                    </a>
+
                     <a
                         href="#problem"
                         className="text-xs font-bold uppercase tracking-widest text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                     >
-                        Why Us
+                        Problem we solve
                     </a>
                     <a
                         href="#how-it-works"
                         className="text-xs font-bold uppercase tracking-widest text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                     >
-                        Workflow
+                        How it works
                     </a>
                     <a
                         href="#pricing"

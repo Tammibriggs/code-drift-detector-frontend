@@ -451,8 +451,29 @@ The system shall implement a guided onboarding flow for new users to ensure init
 
 4. **Step 4: First Scan & Summary**
    * Display a summary of the configured setup (repos, mappings, integrations).
-   * Trigger initial analysis on all monitored repositories.
-   * Show first documentation suggestions or a "Scanning..." progress state.
+   * Trigger initial TLR indexing and analysis on all monitored repositories.
+   * The first scan shall perform the following analysis:
+
+     **a. Stale Documentation Detection (Highest Impact)**
+     * Extract code entities from all documentation pages (code blocks, inline code, endpoint patterns, CLI examples, config keys).
+     * Resolve each extracted entity against the indexed codebase.
+     * Surface **unresolved references** as stale documentation — doc pages that reference functions, endpoints, config keys, or types that no longer exist in the code.
+     * Example: "Your docs reference `getUserPreferences()` in 3 places, but this function no longer exists."
+
+     **b. Undocumented Public Surface Detection**
+     * Compare the CodeEntity index (all exported functions, endpoints, types within configured public surface paths) against what the docs actually reference.
+     * Surface public API endpoints, exported SDK functions, and CLI commands that have **zero documentation references**.
+     * Example: "12 of your 34 API endpoints have no documentation references."
+
+     **c. Documentation Health Score**
+     * Compute a single metric (0–100) summarizing documentation health:
+       * Percentage of public surface entities with at least one doc reference (coverage).
+       * Number of stale/unresolved references (freshness).
+       * Number of doc pages with no code entity links (orphan docs).
+     * Display as a prominent visual metric to establish the baseline the user will improve over time.
+     * This score feeds into the "Investment" loop of the Hooked model (Section 3.2).
+
+   * Show results in three categories: stale references, coverage gaps, and health score.
    * Lightweight prompt to invite team members (full management deferred to Team & Roles page).
 
 ### Deferred to Defaults / Post-Onboarding Dashboard
@@ -526,40 +547,94 @@ Repo instructions **extend** org/project instructions by default. They **overrid
 
 ---
 
-# 6.12 Impacted Documentation Page Identification
+# 6.12 Impacted Documentation Page Identification (Traceability Link Recovery)
 
-The system shall use a layered approach to identify which documentation pages are affected by a code change.
+The system shall use **Doc-to-Code Traceability Link Recovery (TLR)** to identify which documentation pages are affected by a code change. This is a pre-computed, entity-level mapping system — not a query-time search.
 
-## 6.12.1 Layer 1: Identifier Extraction (Deterministic)
+## 6.12.1 Core Principle: Doc-to-Code Direction
 
-* Extract function names, endpoint paths, type/interface names, parameter names, and enum values from the diff.
-* Search all documentation pages in the mapped docs repository for exact matches of these identifiers.
-* Results marked as **high confidence**.
+Rather than scanning documentation with code entities, the system shall:
 
-## 6.12.2 Layer 2: Keyword Search
+1. **Extract code entities FROM documentation pages** — parse code blocks, inline code spans, API endpoint patterns, CLI commands, config keys, and error codes from Markdown/MDX content.
+2. **Resolve each extracted entity against the actual codebase** — match it to its definition in the mapped code repository.
+3. **Store the traceability link** — DocReference → CodeEntity, with section-level precision.
 
-* Search doc pages for keywords from PR title, description, labels, and commit messages.
-* Results marked as **medium confidence**.
+This direction is preferred because:
+* Documentation is smaller than codebases, making extraction faster.
+* Code entities in Markdown are trivially parseable (fenced blocks, inline code, endpoint patterns).
+* It captures what docs *claim* about code — which is exactly what can become stale.
+* Unresolved references (doc mentions something that doesn't exist in code) are **automatically detected as stale documentation**.
 
-## 6.12.3 Layer 3: Semantic Search (Embedding-Based)
+## 6.12.2 Code Entity Extraction from Documentation
+
+The system shall extract the following entity types from documentation pages:
+
+| Source | Entity Types | Example |
+|---|---|---|
+| Fenced code blocks (` ``` `) | Function calls, class names, imports, variable references | `getUserSettings(userId)` |
+| Inline code (`` ` ` ``) | Function names, parameter names, type names, config keys | `maxRetries`, `UserProfile` |
+| API endpoint patterns | HTTP verb + path | `GET /api/users/:id` |
+| CLI command examples | Command + subcommand + flags | `fluentdocs scan --repo acme-api` |
+| Environment/config references | Variable names | `API_BASE_URL`, `RATE_LIMIT_MAX` |
+| Error code references | Error identifiers | `ERR_AUTH_EXPIRED`, `HTTP 429` |
+
+Each extracted entity shall be stored as a **DocReference** with:
+* The doc page and section heading where it was found.
+* The line range within the doc page.
+* The extraction source type (code_block, inline_code, endpoint, cli_command, config_key, error_code).
+* The raw extracted text.
+
+## 6.12.3 Code Entity Indexing
+
+The system shall maintain a **CodeEntity** index by scanning the codebase for documentable identifiers:
+
+* Functions and methods (name, signature, file path, line range).
+* API endpoints / route definitions.
+* Types, interfaces, and enums.
+* CLI commands and subcommands.
+* Exported constants and configuration keys.
+
+Code entities shall be re-indexed on push to the default branch (incremental — only changed files).
+
+## 6.12.4 Traceability Link Resolution
+
+For each DocReference, the system shall attempt to resolve it against the CodeEntity index:
+
+* **Resolved** — a matching CodeEntity is found. The link is stored with high confidence.
+* **Unresolved** — no matching CodeEntity exists. The reference is flagged as **potentially stale documentation** (the doc references something that may have been renamed or deleted).
+
+## 6.12.5 Impact Identification on PR
+
+When a pull request is opened or updated:
+
+1. **Extract modified code entities from the diff** — identify which CodeEntities were added, modified, renamed, or deleted.
+2. **Look up TraceabilityLinks** for those entities — instant O(1) lookup, no searching required.
+3. **Return impacted doc pages + sections** with high confidence.
+4. **Flag broken links** — if a renamed/deleted entity still has DocReferences pointing to it, flag those doc sections as containing stale references.
+
+## 6.12.6 Layer 2: Semantic Search (Complementary)
+
+For conceptual matches that TLR cannot catch (e.g., a change to retry logic that conceptually relates to an "Error Handling Guide" even though no specific entity is shared):
 
 * Generate a summary of the code change.
 * Search against embedded doc page content chunks for semantic similarity.
-* Results marked as **low-medium confidence**.
+* Results marked as **medium confidence** and presented alongside TLR results.
 
-## 6.12.4 Layer 4: Human Confirmation
+## 6.12.7 Layer 3: Human Confirmation
 
-* Present identified pages to the user with confidence tiers.
+* Present all identified pages (TLR + semantic) to the user with confidence tiers.
 * Allow users to confirm, remove false positives, or add missed pages.
+* User confirmations feed back into the traceability index as verified links.
 
-## 6.12.5 Documentation Indexing
+## 6.12.8 Index Maintenance
 
-The system shall:
+The traceability index shall be refreshed:
 
-* Periodically sync and index documentation pages from mapped docs repositories.
-* Store page metadata (path, title, section headings, last modified).
-* Optionally store content embeddings for semantic search.
-* Detect structure/navigation of the docs site (table of contents, sidebar config).
+* **On push to default branch** — re-index changed code files for new/removed CodeEntities; re-scan changed doc pages for new/removed DocReferences.
+* **On docs repo change** — re-parse changed doc pages and re-resolve references.
+* **Periodic full sync** — weekly full re-index to catch drift.
+* **On-demand** — user triggers re-index from dashboard.
+* **During first scan** — full initial indexing of all configured repositories.
 
 ---
 
@@ -831,11 +906,14 @@ Entities:
 * RepoMapping (code repo → docs repo)
 * AgentInstruction
 * DocPage
+* CodeEntity (indexed code identifiers: functions, endpoints, types, CLI commands)
+* DocReference (code entities extracted from documentation pages; the `resolvedEntityId` field on this entity serves as the traceability link to CodeEntity — no separate TraceabilityLink entity is needed)
 * Integration
 * Suggestion
 * SuggestionEvidence
 * Draft
 * SupportSignal
+* PullRequest
 
 Relationships:
 
@@ -843,11 +921,15 @@ Relationships:
 * Project contains Repositories, Integrations, AgentInstructions, and Members
 * Repository belongs to one or more Projects
 * RepoMapping links a code Repository to a docs Repository within a Project
-* PR triggers Suggestion (with linked Evidence)
+* DocPage belongs to a docs Repository
+* DocReference is extracted from a DocPage (code entities found in doc content)
+* CodeEntity belongs to a code Repository (indexed from source code)
+* DocReference.resolvedEntityId links to a CodeEntity (the doc-to-code traceability link)
+* Unresolved DocReferences (resolvedEntityId is null) indicate stale documentation
+* PR triggers Suggestion (with linked Evidence and TraceabilityLink-identified impacted pages)
 * Suggestion generates Draft
 * Draft optionally generates Docs PR
 * SupportSignal cluster generates Suggestion
-* DocPage belongs to a docs Repository and is indexed for impact identification
 
 ---
 

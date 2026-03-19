@@ -3,78 +3,17 @@
 import React, { useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import DraftEditorToolbar from "@/components/dashboard/draft-editor/DraftEditorToolbar";
-import DiffReviewView, { DiffReviewViewHandle } from "@/components/dashboard/draft-editor/DiffReviewView";
 import MarkdownEditor, { MarkdownEditorHandle } from "@/components/dashboard/draft-editor/MarkdownEditor";
-import MarkdownPreview from "@/components/dashboard/draft-editor/MarkdownPreview";
 import ClaimsPanel, { ClaimData } from "@/components/dashboard/draft-editor/ClaimsPanel";
-import ResizablePanes from "@/components/dashboard/draft-editor/ResizablePanes";
+// import ResizablePanes from "@/components/dashboard/draft-editor/ResizablePanes";
 import AiRefinePopover from "@/components/dashboard/draft-editor/AiRefinePopover";
 import { DocPageInfo } from "@/components/dashboard/draft-editor/DocPageSwitcher";
 import { PanelRightOpen } from "lucide-react";
+import AddTraceabilityLinkToolbar from "@/components/dashboard/draft-editor/AddTraceabilityLinkToolbar";
+import AddTraceabilityLinkModal from "@/components/dashboard/draft-editor/AddTraceabilityLinkModal";
+import { TraceabilityLinkData } from "@/types/traceability";
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
-// Simulates the existing DocPage content (original documentation)
-const MOCK_ORIGINAL_CONTENT = `# User Authentication API
-
-## Overview
-
-The User Authentication API provides endpoints for user login, registration, and session management.
-
-## Login
-
-### \`POST /api/auth/login\`
-
-Authenticates a user with email and password.
-
-**Request Body:**
-
-\`\`\`json
-{
-  "email": "user@example.com",
-  "password": "securepassword"
-}
-\`\`\`
-
-**Response:**
-
-\`\`\`json
-{
-  "token": "jwt-token-here",
-  "user": {
-    "id": "user-id",
-    "email": "user@example.com",
-    "name": "John Doe"
-  }
-}
-\`\`\`
-
-## Registration
-
-### \`POST /api/auth/register\`
-
-Creates a new user account.
-
-**Request Body:**
-
-\`\`\`json
-{
-  "email": "newuser@example.com",
-  "password": "securepassword",
-  "name": "Jane Doe"
-}
-\`\`\`
-
-## Error Handling
-
-All authentication errors return a standard error response:
-
-\`\`\`json
-{
-  "message": "Invalid credentials"
-}
-\`\`\`
-`;
-
 // Simulates the AI-generated draft content (suggested changes)
 const MOCK_DRAFT_CONTENT = `# User Authentication API
 
@@ -278,19 +217,42 @@ const MOCK_DOC_PAGES: DocPageInfo[] = [
 
 // ─── Page Component ───────────────────────────────────────────────────────────
 
+// Mock existing traceability links
+const MOCK_TRACEABILITY_LINKS: TraceabilityLinkData[] = [
+    {
+        id: "link-1",
+        rawText: "/api/auth/register",
+        resolvedEntityName: "registerUser",
+        resolvedEntityType: "endpoint",
+        isStale: false,
+        creationMethod: "auto_extracted"
+    },
+    {
+        id: "link-2",
+        rawText: "user-id", // An example of a broken/stale reference
+        isStale: true,
+        creationMethod: "auto_extracted"
+    }
+];
+
 export default function DraftEditorPage() {
     const router = useRouter();
-    const [mode, setMode] = useState<"review" | "edit">("review");
+    const [mode, setMode] = useState<"review" | "edit">("edit");
     const [isClaimsPanelOpen, setIsClaimsPanelOpen] = useState(true);
     const [draftContent, setDraftContent] = useState(MOCK_DRAFT_CONTENT);
     const [claims, setClaims] = useState<ClaimData[]>(MOCK_CLAIMS);
     const [activeClaim, setActiveClaim] = useState<string | null>(null);
     const [activePageId, setActivePageId] = useState("doc-1");
     const [docPages, setDocPages] = useState<DocPageInfo[]>(MOCK_DOC_PAGES);
+    const [traceabilityLinks, setTraceabilityLinks] = useState<TraceabilityLinkData[]>(MOCK_TRACEABILITY_LINKS);
+
+    // Traceability Link Modal State
+    const [isAddLinkModalOpen, setIsAddLinkModalOpen] = useState(false);
+    const [selectedTextForLink, setSelectedTextForLink] = useState("");
 
     // Refs for scrolling to claims
-    const diffViewRef = useRef<DiffReviewViewHandle>(null);
     const markdownEditorRef = useRef<MarkdownEditorHandle>(null);
+    const editorContainerRef = useRef<HTMLDivElement>(null);
 
     // Handle accepting a claim
     const handleAcceptClaim = useCallback((claimId: string) => {
@@ -308,26 +270,15 @@ export default function DraftEditorPage() {
         // Find the claim and revert its content in the draft
         const claim = claims.find((c) => c.id === claimId);
         if (claim && claim.suggestedText && claim.originalText) {
-            if (mode === "edit" && markdownEditorRef.current) {
+            if (markdownEditorRef.current) {
                 // Use robust CodeMirror state tracking for edits
                 const updatedContent = markdownEditorRef.current.revertClaim(claimId, claim.originalText);
                 if (updatedContent !== undefined) {
                     setDraftContent(updatedContent);
                 }
-            } else {
-                // Fallback for review mode where editor is unmounted
-                setDraftContent((prev) => {
-                    const normalizedSuggested = claim.suggestedText.replace(/\\n/g, "\n");
-                    const normalizedOriginal = claim.originalText.replace(/\\n/g, "\n");
-
-                    if (prev.includes(normalizedSuggested)) {
-                        return prev.replace(normalizedSuggested, normalizedOriginal);
-                    }
-                    return prev;
-                });
             }
         }
-    }, [claims, mode]);
+    }, [claims]);
 
     // Handle clicking a claim to highlight in editor
     const handleClaimClick = useCallback((claimId: string) => {
@@ -335,14 +286,9 @@ export default function DraftEditorPage() {
         const claim = claims.find((c) => c.id === claimId);
         if (!claim) return;
 
-        // Scroll to the relevant line in the active view
-        if (mode === "review") {
-            diffViewRef.current?.scrollToLine(claim.startLine);
-        } else {
-            // Use robust CodeMirror marker
-            markdownEditorRef.current?.scrollToClaim(claimId);
-        }
-    }, [claims, mode]);
+        // Use robust CodeMirror marker
+        markdownEditorRef.current?.scrollToClaim(claimId);
+    }, [claims]);
 
     const handleImportPage = useCallback(() => {
         const newPage: DocPageInfo = {
@@ -354,6 +300,15 @@ export default function DraftEditorPage() {
         };
         setDocPages((prev) => [...prev, newPage]);
         setActivePageId(newPage.id);
+    }, []);
+
+    const handleAddTraceabilityLink = useCallback((selectedText: string) => {
+        setSelectedTextForLink(selectedText);
+        setIsAddLinkModalOpen(true);
+    }, []);
+
+    const handleTraceabilityLinkCreated = useCallback((newLink: TraceabilityLinkData) => {
+        setTraceabilityLinks(prev => [...prev, newLink]);
     }, []);
 
     return (
@@ -378,41 +333,26 @@ export default function DraftEditorPage() {
 
             {/* Main content area */}
             <div className="flex-1 flex overflow-hidden">
-                {/* Editor/Diff pane */}
-                <div className="flex-1 flex overflow-hidden p-4 gap-4 relative">
-                    {mode === "review" ? (
-                        /* Review Mode — side-by-side diff */
-                        <div className="flex-1 min-w-0">
-                            <DiffReviewView
-                                ref={diffViewRef}
-                                originalContent={MOCK_ORIGINAL_CONTENT}
-                                draftContent={draftContent}
-                            />
-                        </div>
-                    ) : (
-                        /* Edit Mode — resizable editor + preview side by side */
-                        <div className="flex-1 min-w-0 flex flex-col relative">
-                            <ResizablePanes
-                                key={activePageId} // Remount editor to re-initialize range sets on page switch
-                                leftLabel="Editor"
-                                rightLabel="Preview"
-                                leftPane={
-                                    <MarkdownEditor
-                                        ref={markdownEditorRef}
-                                        content={draftContent}
-                                        onChange={setDraftContent}
-                                        initialClaims={claims.filter((c) => c.status !== "rejected")}
-                                        activeClaimId={activeClaim}
-                                    />
-                                }
-                                rightPane={
-                                    <MarkdownPreview content={draftContent} />
-                                }
-                            />
-                            {/* AI Refine Button available in Edit mode */}
-                            <AiRefinePopover isVisible={true} />
-                        </div>
-                    )}
+                {/* Unified Editor — full width */}
+                <div className="flex-1 flex w-full overflow-hidden p-4 relative" ref={editorContainerRef}>
+                    <MarkdownEditor
+                        ref={markdownEditorRef}
+                        content={draftContent}
+                        onChange={setDraftContent}
+                        initialClaims={claims}
+                        activeClaimId={activeClaim}
+                        traceabilityLinks={traceabilityLinks}
+                        readOnly={mode === "review"}
+                    />
+
+                    {/* Traceability Link Text Selection Toolbar */}
+                    <AddTraceabilityLinkToolbar
+                        containerRef={editorContainerRef as React.RefObject<HTMLDivElement>}
+                        onAddLink={handleAddTraceabilityLink}
+                    />
+
+                    {/* AI Refine Button available */}
+                    <AiRefinePopover isVisible={true} />
                 </div>
 
                 {/* Claims panel — right sidebar */}
@@ -438,6 +378,16 @@ export default function DraftEditorPage() {
                     </button>
                 )}
             </div>
-        </div>
+
+            {/* Modals */}
+            <AddTraceabilityLinkModal
+                isOpen={isAddLinkModalOpen}
+                onClose={() => setIsAddLinkModalOpen(false)}
+                projectId="mock-project-id" // In reality, taken from route/context
+                docPageId={activePageId}
+                selectedText={selectedTextForLink}
+                onLinkAdded={handleTraceabilityLinkCreated}
+            />
+        </div >
     );
 }

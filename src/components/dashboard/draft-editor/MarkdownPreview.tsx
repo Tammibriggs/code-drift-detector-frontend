@@ -6,12 +6,15 @@ import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark, oneLight } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { useTheme } from "next-themes";
+import { TraceabilityLinkData } from "@/types/traceability";
+import { CodeBlockLinkBadge, InlineCodeGutter } from "./TraceabilityGutter";
 
 interface MarkdownPreviewProps {
     content: string;
+    traceabilityLinks?: TraceabilityLinkData[];
 }
 
-const MarkdownPreview: React.FC<MarkdownPreviewProps> = ({ content }) => {
+const MarkdownPreview: React.FC<MarkdownPreviewProps> = ({ content, traceabilityLinks = [] }) => {
     const { resolvedTheme } = useTheme();
     const isDark = resolvedTheme === "dark";
 
@@ -59,49 +62,68 @@ const MarkdownPreview: React.FC<MarkdownPreviewProps> = ({ content }) => {
                 {children}
             </blockquote>
         ),
-        code: ({ node, inline, className, children, ...props }: any) => {
+        code: ({ node, className, children, ...props }: any) => {
             const match = /language-(\w+)/.exec(className || "");
             const language = match ? match[1] : "";
+            const isBlock = !!match || String(children).includes("\n");
+            const rawText = String(children).replace(/\n$/, "");
 
-            return !inline ? (
-                <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 my-8 shadow-md">
-                    <div className="bg-slate-50 dark:bg-[#1e1e1e] px-4 py-2 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                        <div className="flex space-x-1.5">
-                            <div className="w-2.5 h-2.5 rounded-full bg-red-400/80" />
-                            <div className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-                            <div className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+            // Find ALL matching traceability links for this code snippet
+            const matchingLinks = traceabilityLinks.filter(
+                (link) => rawText.includes(link.rawText) || link.rawText.includes(rawText)
+            );
+
+            if (isBlock) {
+                // Code block with badge in header if links match
+                return (
+                    <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 my-8 shadow-md">
+                        <div className="bg-slate-50 dark:bg-[#1e1e1e] px-4 py-2 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                            <div className="flex space-x-1.5">
+                                <div className="w-2.5 h-2.5 rounded-full bg-red-400/80" />
+                                <div className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+                                <div className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+                            </div>
+                            <div className="flex items-center gap-2">
+                                {/* Traceability link badge (only if this code block has matching links) */}
+                                {matchingLinks.length > 0 && (
+                                    <CodeBlockLinkBadge matchingLinks={matchingLinks} />
+                                )}
+                                <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400 dark:text-slate-500 font-bold">
+                                    {language || "code"}
+                                </span>
+                            </div>
                         </div>
-                        <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400 dark:text-slate-500 font-bold">
-                            {language || "code"}
-                        </span>
+                        <SyntaxHighlighter
+                            style={isDark ? oneDark : oneLight}
+                            language={language || "text"}
+                            PreTag="div"
+                            showLineNumbers={true}
+                            customStyle={{
+                                margin: 0,
+                                padding: "1.5rem",
+                                fontSize: "14px",
+                                lineHeight: "1.6",
+                                backgroundColor: isDark ? "#282c34" : "#fafafa",
+                                fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
+                            }}
+                            lineNumberStyle={{
+                                minWidth: "3em",
+                                paddingRight: "1.5em",
+                                color: isDark ? "#4b5263" : "#a0a1a7",
+                                opacity: 0.5,
+                                textAlign: "right",
+                                userSelect: "none",
+                            }}
+                            {...props}
+                        >
+                            {rawText}
+                        </SyntaxHighlighter>
                     </div>
-                    <SyntaxHighlighter
-                        style={isDark ? oneDark : oneLight}
-                        language={language || "text"}
-                        PreTag="div"
-                        showLineNumbers={true}
-                        customStyle={{
-                            margin: 0,
-                            padding: "1.5rem",
-                            fontSize: "14px",
-                            lineHeight: "1.6",
-                            backgroundColor: isDark ? "#282c34" : "#fafafa",
-                            fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
-                        }}
-                        lineNumberStyle={{
-                            minWidth: "3em",
-                            paddingRight: "1.5em",
-                            color: isDark ? "#4b5263" : "#a0a1a7",
-                            opacity: 0.5,
-                            textAlign: "right",
-                            userSelect: "none",
-                        }}
-                        {...props}
-                    >
-                        {String(children).replace(/\n$/, "")}
-                    </SyntaxHighlighter>
-                </div>
-            ) : (
+                );
+            }
+
+            // Inline code
+            const inlineCode = (
                 <code
                     className="bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 px-1.5 py-0.5 rounded text-[0.9em] font-mono font-medium border border-indigo-100 dark:border-indigo-500/20"
                     {...props}
@@ -109,6 +131,17 @@ const MarkdownPreview: React.FC<MarkdownPreviewProps> = ({ content }) => {
                     {children}
                 </code>
             );
+
+            // Wrap with gutter if there's a matching link
+            if (matchingLinks.length > 0) {
+                return (
+                    <InlineCodeGutter linkData={matchingLinks[0]}>
+                        {inlineCode}
+                    </InlineCodeGutter>
+                );
+            }
+
+            return inlineCode;
         },
         table: ({ children }: any) => (
             <div className="overflow-x-auto my-8 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">

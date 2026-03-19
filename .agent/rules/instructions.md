@@ -33,3 +33,6 @@ trigger: always_on
 
 ## Import Path Guidelines
 - Use Next.js `@/` alias for imports instead of relative paths like `../../`.
+
+## Package installation
+- Always check the package.json file to see which packages have already been installed and can be used before installed before installing new once.

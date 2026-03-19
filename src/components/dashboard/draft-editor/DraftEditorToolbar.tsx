@@ -96,29 +96,6 @@ const DraftEditorToolbar: React.FC<DraftEditorToolbarProps> = ({
                 />
 
                 <div className="w-px h-6 bg-slate-200 dark:bg-slate-700" />
-
-                <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5 shrink-0">
-                    <button
-                        onClick={() => onModeChange("review")}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${mode === "review"
-                            ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
-                            : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300"
-                            }`}
-                    >
-                        <Eye className="w-3.5 h-3.5" />
-                        Review
-                    </button>
-                    <button
-                        onClick={() => onModeChange("edit")}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${mode === "edit"
-                            ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
-                            : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300"
-                            }`}
-                    >
-                        <Pencil className="w-3.5 h-3.5" />
-                        Edit
-                    </button>
-                </div>
             </div>
 
             {/* Right section — actions */}
