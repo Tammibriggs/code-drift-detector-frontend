@@ -122,23 +122,10 @@ async function handlePullRequestEvent(payload: any) {
             per_page: 100
         });
 
-        const changedFileNames = diffFilesResult.data.map(f => `/${f.filename}`);
-        let hasImpact = false;
-        let impactedPaths: string[] = [];
-
-        // Check if any changed file falls under a watched path
-        for (const config of mapping.targetConfigs) {
-            for (const watchedPath of config.watchedPaths) {
-                // E.g., if watchedPath is "/src/api", check if file starts with it
-                const normalizedPath = watchedPath.startsWith('/') ? watchedPath : `/${watchedPath}`;
-                if (changedFileNames.some(fileName => fileName.startsWith(normalizedPath))) {
-                    hasImpact = true;
-                    if (!impactedPaths.includes(normalizedPath)) {
-                        impactedPaths.push(normalizedPath);
-                    }
-                }
-            }
-        }
+        // Check if the PR is targeting the configured source branch
+        const isTargetingSourceBranch = pr.base.ref === mapping.sourceBranch;
+        const hasImpact = isTargetingSourceBranch && diffFilesResult.data.length > 0;
+        const impactedPaths = isTargetingSourceBranch ? [`branch: ${mapping.sourceBranch}`] : [];
 
         if (hasImpact) {
             console.log(`[Pull Request] Documentation impact detected for paths: ${impactedPaths.join(", ")}`);

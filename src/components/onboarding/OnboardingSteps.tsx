@@ -5,17 +5,15 @@ import { Check, ArrowRight, ArrowLeft } from "lucide-react";
 import Button from "@/components/Button";
 import StepInstallApp from "@/components/onboarding/StepInstallApp";
 import StepRepoMapping, { RepoConfig } from "@/components/onboarding/StepRepoMapping";
-import StepSupportSignals from "@/components/onboarding/StepSupportSignals";
 import StepFirstScan from "@/components/onboarding/StepFirstScan";
 
 const STEPS = [
     { number: 1, label: "Install App", description: "Connect GitHub" },
     { number: 2, label: "Repositories", description: "Select & map repos" },
-    { number: 3, label: "Signals", description: "Optional integrations" },
-    { number: 4, label: "First Scan", description: "See results" },
+    { number: 3, label: "First Scan", description: "See results" },
 ];
 
-const OnboardingWizard = () => {
+const OnboardingSteps = () => {
     const [currentStep, setCurrentStep] = useState(1);
     const [completedSteps, setCompletedSteps] = useState<number[]>([]);
 
@@ -36,22 +34,19 @@ const OnboardingWizard = () => {
                     // Must have at least one target config
                     if (repo.targetConfigs.length === 0) return false;
 
-                    // Every target config must have a strategy and at least one watched path
+                    // Must have source branch
+                    if (!repo.sourceBranch) return false;
+
+                    // Every target config must have the appropriate branch or directory based on location
                     return repo.targetConfigs.every((tc) => {
-                        const hasBasicInfo = tc.versionStrategy && tc.watchedPaths.length > 0;
-                        if (!hasBasicInfo) return false;
-
-                        // Branch and Directory strategies require version names
-                        if (tc.versionStrategy === "branch" || tc.versionStrategy === "directory") {
-                            return !!tc.sourceVersionName && !!tc.targetVersionName;
+                        if (repo.docsLocation === "same") {
+                            return !!tc.docsDirectory;
+                        } else {
+                            return !!tc.docsBranch;
                         }
-
-                        return true;
                     });
                 });
             case 3:
-                return true; // Optional step
-            case 4:
                 return true;
             default:
                 return true;
@@ -62,7 +57,7 @@ const OnboardingWizard = () => {
 
     const goToNext = () => {
         if (isContinueDisabled) return;
-        if (currentStep < 4) {
+        if (currentStep < 3) {
             setCompletedSteps((prev) =>
                 prev.includes(currentStep) ? prev : [...prev, currentStep]
             );
@@ -93,8 +88,6 @@ const OnboardingWizard = () => {
                     />
                 );
             case 3:
-                return <StepSupportSignals />;
-            case 4:
                 return <StepFirstScan repos={repos} />;
             default:
                 return null;
@@ -202,12 +195,7 @@ const OnboardingWizard = () => {
                         )}
                     </div>
                     <div className="flex items-center gap-3">
-                        {currentStep === 3 && (
-                            <Button variant="outline" onClick={goToNext}>
-                                Skip for now
-                            </Button>
-                        )}
-                        {currentStep < 4 ? (
+                        {currentStep < 3 ? (
                             <Button
                                 variant="primary"
                                 onClick={goToNext}
@@ -229,4 +217,4 @@ const OnboardingWizard = () => {
     );
 };
 
-export default OnboardingWizard;
+export default OnboardingSteps;

@@ -25,8 +25,8 @@ const LandingProblem = () => {
                             <p className="text-slate-600 dark:text-slate-400 text-sm mb-6 leading-relaxed">
                                 Takes under 2 minutes. Connect GitHub and get your first report. No code changes required.
                             </p>
-                            <Link href="/auth">
-                                <Button className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white shadow-xl shadow-blue-600/20 h-12 px-6 rounded-xl group flex items-center justify-center gap-2">
+                            <Link href="/auth" className="w-fit">
+                                <Button className="w-full sm:w-auto cursor-pointer bg-blue-600 hover:bg-blue-700 text-white shadow-xl shadow-blue-600/20 h-12 px-6 rounded-xl group flex items-center justify-center gap-2">
                                     <Github className="w-5 h-5" />
                                     Connect GitHub
                                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

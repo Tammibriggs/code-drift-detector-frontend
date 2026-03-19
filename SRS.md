@@ -512,7 +512,7 @@ The system shall accept user-supplied instructions that guide the AI agent's out
 
 **A. In-Repo Configuration & Instructions (Primary)**
 
-* **Structured Config**: `.fluentdocs/config.yml` at the repository root. Defines mappings, versioning strategy, and automation tier limits.
+* **Structured Config**: `.fluentdocs/config.yml` at the repository root. Defines mappings, and automation tier limits.
 * **Agent Instructions**: `.fluentdocs/instructions.md` at the repository root. Freeform markdown guiding AI output (style, tone, terminology).
 * Versioned with the codebase and reviewable via PR.
 * Repo-specific constraints override global organization defaults.
@@ -805,15 +805,6 @@ The system shall be configurable via a `.fluentdocs/config.yml` file placed in t
 
 *Example Mockup:*
 ```yaml
-versioning:
-  strategy: directory
-  default_version: v2
-  mappings:
-    - code_branch: "release/v1"
-      docs_path: "/docs/v1"
-    - code_branch: "main"
-      docs_path: "/docs/v2"
-
 automation:
   tier: 3
   create_draft_on_gap: true

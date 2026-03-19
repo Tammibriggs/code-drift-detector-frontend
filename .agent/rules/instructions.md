@@ -6,6 +6,7 @@ trigger: always_on
 
 ## Comments
 - Add comments to make the code easier to understand.
+- Add a comment on every backend endpoint that describe what it does. 
 
 ## UI Componentization of Pages
 - If a UI code can be seperated into it's component, create one for it intead of trying to fit all code inside one page, making the UI code too long.

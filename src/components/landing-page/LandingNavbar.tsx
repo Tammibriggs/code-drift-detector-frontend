@@ -73,15 +73,15 @@ const LandingNavbar = () => {
                     <div className="flex items-center gap-3 px-3 py-1.5 bg-slate-100 dark:bg-slate-900/50 rounded-full border border-slate-200 dark:border-slate-800/50">
                         {session ? (
                             <div className="flex items-center gap-4">
-                                <Link
+                                {/* <Link
                                     href={(session.user as any)?.isOnboarded ? "/dashboard" : "/onboarding"}
                                     className="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors flex items-center gap-2"
                                 >
                                     <LayoutDashboard className="w-4 h-4" />
                                     {(session.user as any)?.isOnboarded ? "Dashboard" : "Onboarding"}
                                 </Link>
-                                <div className="h-4 w-px bg-slate-200 dark:bg-slate-800" />
-                                <div className="flex items-center gap-2 group cursor-pointer relative">
+                                <div className="h-4 w-px bg-slate-200 dark:bg-slate-800" /> */}
+                                <div className="flex items-center gap-2 group relative">
                                     <Image
                                         src={session.user?.image || "/default-avatar.png"}
                                         alt="User Avatar"
@@ -94,7 +94,7 @@ const LandingNavbar = () => {
                                     </span>
                                     <button
                                         onClick={() => signOut({ callbackUrl: "/" })}
-                                        className="ml-2 p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all"
+                                        className="ml-2 p-1.5 cursor-pointer rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all"
                                         title="Sign out"
                                     >
                                         <LogOut className="w-4 h-4" />

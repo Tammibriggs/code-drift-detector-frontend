@@ -27,7 +27,7 @@ const LandingHero = () => {
                             </span>
                         </h1>
                         <p className="text-lg lg:text-xl text-slate-600 dark:text-slate-400 mb-10 leading-relaxed max-w-xl">
-                            FluentDocs is a documentation integrity system that integrates with CI to prevent documentation drift by detecting impacted docs during pull requests, suggesting updates and optionally preventing merge.
+                            FluentDocs ensures that fast-moving engineering teams never ship features without accurate documentation by detecting impacted docs in pull requests, suggesting updates, and optionally blocking the merge.
                             {/* FluentDocs is a documentation integrity system that detects documentation drifts during pull requests, flags impacted docs, and generates structured updates so every release ships with accurate documentation. */}
                         </p>
 

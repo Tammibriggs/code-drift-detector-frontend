@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
+import OnboardingSteps from "@/components/onboarding/OnboardingSteps";
 
 export const metadata: Metadata = {
     title: "Set Up FluentDocs | Onboarding",
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function OnboardingPage() {
     return (
         <div className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-200 font-sans selection:bg-blue-500/30 transition-colors duration-300">
-            <OnboardingWizard />
+            <OnboardingSteps />
         </div>
     );
 }

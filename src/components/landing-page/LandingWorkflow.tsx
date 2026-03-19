@@ -58,7 +58,7 @@ const LandingWorkflow = () => {
                             <div className="md:text-right md:pr-16 order-2 md:order-1">
                                 <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">3. Continuous Improvement</h3>
                                 <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-lg">
-                                    Continuously improve detection accuracy by removing weak links and linking more parts of the docs to code. Every manually added link triggers a semantic search to find and link similar sections, creating an accuracy flywheel that grows smarter over time.
+                                    Continuously improve detection accuracy by updating the auto-detected docs to code links. Every manually added link triggers a semantic search to find and link similar sections, creating an accuracy flywheel that grows smarter over time.
                                 </p>
                             </div>
                             <div className="relative md:static order-1 md:order-2 flex justify-start md:justify-center">

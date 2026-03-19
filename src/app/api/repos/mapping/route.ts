@@ -103,10 +103,8 @@ export async function POST(req: NextRequest) {
 
                 targetConfigPayloads.push({
                     docsRepoId: targetRepoId,
-                    versionStrategy: targetConfig.versionStrategy || "none",
-                    sourceVersionName: targetConfig.sourceVersionName || "",
-                    targetVersionName: targetConfig.targetVersionName || "",
-                    watchedPaths: targetConfig.watchedPaths || [],
+                    docsDirectory: targetConfig.docsDirectory || "",
+                    docsBranch: targetConfig.docsBranch || "",
                 });
             }
 
@@ -114,7 +112,11 @@ export async function POST(req: NextRequest) {
             await RepoMapping.findOneAndUpdate(
                 { projectId, codeRepoId: sourceRepo._id },
                 {
-                    $set: { targetConfigs: targetConfigPayloads }
+                    $set: {
+                        sourceBranch: repoConfig.sourceBranch || "main",
+                        docsLocation: repoConfig.docsLocation || "different",
+                        targetConfigs: targetConfigPayloads
+                    }
                 },
                 { upsert: true, new: true }
             );

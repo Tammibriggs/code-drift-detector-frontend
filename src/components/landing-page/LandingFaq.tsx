@@ -32,9 +32,9 @@ const LandingFaq = () => {
         >
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-16">
-                    <SectionBadge text="FAQ" />
+                    {/* <SectionBadge text="FAQ" /> */}
                     <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mt-4 mb-4">
-                        Frequently Asked Questions
+                        Got Questions?
                     </h2>
                 </div>
 
