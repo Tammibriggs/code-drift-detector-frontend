@@ -13,10 +13,13 @@ import {
     Code,
     Trash2,
     Loader2,
+    RefreshCw,
     AlertCircle,
+    ExternalLink,
 } from "lucide-react";
 import Button from "@/components/Button";
 import SearchableSelect from "@/components/SearchableSelect";
+import MultiPathSelector from "@/components/MultiPathSelector";
 
 type DocsLocation = "same" | "different";
 
@@ -36,6 +39,7 @@ export type RepoConfig = {
     selected: boolean;
     docsLocation: DocsLocation;
     sourceBranch: string;
+    excludedPaths: string[];
     targetConfigs: DocTargetConfig[];
 };
 
@@ -63,50 +67,71 @@ const StepRepoMapping = ({ repos, setRepos }: StepRepoMappingProps) => {
     const [docsSearchQuery, setDocsSearchQuery] = useState<Record<string, string>>({});
     const [openDropdown, setOpenDropdown] = useState<string | null>(null); // repo.id
 
-    // Fetch repos from the API on mount (only if we haven't already loaded them)
-    useEffect(() => {
-        if (repos.length > 0) {
+    const fetchRepos = async (isRefresh = false) => {
+        if (!isRefresh && repos.length > 0) {
             setIsLoading(false);
             return;
         }
 
-        const fetchRepos = async () => {
-            try {
-                const res = await fetch("/api/repos");
-                if (!res.ok) {
-                    const data = await res.json();
-                    throw new Error(data.message || "Failed to fetch repositories.");
-                }
+        if (isRefresh) setIsSearching(true);
+        else setIsLoading(true);
+
+        try {
+            const res = await fetch("/api/repos");
+            if (!res.ok) {
                 const data = await res.json();
-
-                // Transform API response into RepoConfig objects
-                const repoConfigs: RepoConfig[] = data.map((repo: any) => ({
-                    id: repo.id,
-                    name: repo.name,
-                    fullName: repo.fullName,
-                    defaultBranch: repo.defaultBranch,
-                    description: repo.description || "",
-                    language: repo.language || "Unknown",
-                    selected: false,
-                    docsLocation: "same" as DocsLocation,
-                    sourceBranch: '',
-                    targetConfigs: [{
-                        repoName: repo.fullName || repo.name,
-                        docsDirectory: "",
-                    }],
-                }));
-
-                setRepos(repoConfigs);
-            } catch (error: any) {
-                console.error("Error fetching repos:", error);
-                setFetchError(error.message || "Could not load repositories.");
-            } finally {
-                setIsLoading(false);
+                throw new Error(data.message || "Failed to fetch repositories.");
             }
-        };
+            const data = await res.json();
 
+            // Transform API response into RepoConfig objects
+            const repoConfigs: RepoConfig[] = data.map((repo: any) => ({
+                id: repo.id,
+                name: repo.name,
+                fullName: repo.fullName,
+                defaultBranch: repo.defaultBranch,
+                description: repo.description || "",
+                language: repo.language || "Unknown",
+                selected: false,
+                docsLocation: "same" as DocsLocation,
+                sourceBranch: '',
+                excludedPaths: [],
+                targetConfigs: [{
+                    repoName: repo.fullName || repo.name,
+                    docsDirectory: "",
+                }],
+            }));
+
+            setRepos((prev) => {
+                const selected = prev.filter(r => r.selected);
+                const selectedIds = new Set(selected.map(r => r.id));
+
+                // Add matches from fresh fetch if they aren't already in the selected list
+                const newRepos = repoConfigs.filter(r => !selectedIds.has(r.id));
+                return [...selected, ...newRepos];
+            });
+            setFetchError("");
+        } catch (error: any) {
+            console.error("Error fetching repos:", error);
+            setFetchError(error.message || "Could not load repositories.");
+        } finally {
+            setIsLoading(false);
+            setIsSearching(false);
+        }
+    };
+
+    useEffect(() => {
         fetchRepos();
-    }, [repos.length, setRepos]);
+    }, []);
+
+    const handleManageAccess = () => {
+        const appSlug = process.env.NEXT_PUBLIC_GITHUB_APP_SLUG;
+        if (appSlug) {
+            window.open(`https://github.com/apps/${appSlug}/installations/new`, "_blank");
+        } else {
+            window.open("https://github.com/settings/apps/authorizations", "_blank");
+        }
+    };
 
     // Handle searching
     useEffect(() => {
@@ -129,6 +154,7 @@ const StepRepoMapping = ({ repos, setRepos }: StepRepoMappingProps) => {
                     selected: false,
                     docsLocation: "same" as DocsLocation,
                     sourceBranch: repo.defaultBranch || "develop",
+                    excludedPaths: [],
                     targetConfigs: [{
                         repoName: repo.fullName || repo.name,
                         docsDirectory: "docs/latest",
@@ -246,8 +272,18 @@ const StepRepoMapping = ({ repos, setRepos }: StepRepoMappingProps) => {
                                     placeholder="Search repositories..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all"
+                                    className="w-full pl-10 pr-20 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all font-mono"
                                 />
+                                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                                    <button
+                                        onClick={() => fetchRepos(true)}
+                                        disabled={isSearching}
+                                        className="p-1.5 text-slate-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-md transition-all group"
+                                        title="Refresh repositories"
+                                    >
+                                        <RefreshCw className={`w-4 h-4 ${isSearching ? "animate-spin text-blue-500" : ""}`} />
+                                    </button>
+                                </div>
                                 {isSearching && (
                                     <div className="absolute right-3 top-1/2 -translate-y-1/2">
                                         <Loader2 className="w-4 h-4 text-blue-500 animate-spin" />
@@ -314,6 +350,13 @@ const StepRepoMapping = ({ repos, setRepos }: StepRepoMappingProps) => {
                                 </span>{" "}
                                 repositor{selectedRepos.length === 1 ? "y" : "ies"} selected
                             </p>
+                            <button
+                                onClick={handleManageAccess}
+                                className="text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-1 transition-colors cursor-pointer group"
+                            >
+                                Don&apos;t see your repository? <span className="underline decoration-slate-300 dark:decoration-slate-600 group-hover:decoration-blue-400 transition-all">Manage Access</span>
+                                <ExternalLink className="w-3 h-3 opacity-50" />
+                            </button>
                         </div>
                     </div>
 
@@ -346,23 +389,37 @@ const StepRepoMapping = ({ repos, setRepos }: StepRepoMappingProps) => {
                                     {/* Main Configuration Grid */}
                                     <div className="space-y-6">
                                         {/* Source Code Section */}
-                                        <div className="space-y-3">
+                                        <div className="space-y-4">
                                             <div className="flex items-center gap-2">
                                                 <div className="h-px flex-1 bg-slate-100 dark:bg-slate-800" />
                                                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Source Code</span>
                                                 <div className="h-px flex-1 bg-slate-100 dark:bg-slate-800" />
                                             </div>
-                                            <div>
-                                                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-500 uppercase tracking-wider mb-2">
-                                                    Source Code Branch
-                                                </label>
-                                                <SearchableSelect
-                                                    value={repo.sourceBranch}
-                                                    onChange={(val) => updateRepoConfig(repo.id, { sourceBranch: val })}
-                                                    placeholder="develop"
-                                                    repoFullName={repo.fullName || repo.name}
-                                                    type="branch"
-                                                />
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                                                <div className="space-y-2">
+                                                    <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-500 uppercase tracking-wider">
+                                                        Source Code Branch
+                                                    </label>
+                                                    <SearchableSelect
+                                                        value={repo.sourceBranch}
+                                                        onChange={(val) => updateRepoConfig(repo.id, { sourceBranch: val })}
+                                                        placeholder="develop"
+                                                        repoFullName={repo.fullName || repo.name}
+                                                        type="branch"
+                                                    />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-500 uppercase tracking-wider">
+                                                        Excluded Paths <span className="text-[11px] opacity-80 font-normal lowercase">(Optional)</span>
+                                                    </label>
+                                                    <MultiPathSelector
+                                                        paths={repo.excludedPaths}
+                                                        onChange={(val) => updateRepoConfig(repo.id, { excludedPaths: val })}
+                                                        repoFullName={repo.fullName || repo.name}
+                                                        placeholder="e.g. vendor/, internal/"
+                                                        helperText="Folders to exclude from entity extraction (tests, assets, internal utilities)."
+                                                    />
+                                                </div>
                                             </div>
                                         </div>
 

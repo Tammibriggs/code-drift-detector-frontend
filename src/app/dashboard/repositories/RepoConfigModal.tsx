@@ -14,6 +14,7 @@ import {
 import Button from "@/components/Button";
 import axios from "axios";
 import SearchableSelect from "@/components/SearchableSelect";
+import MultiPathSelector from "@/components/MultiPathSelector";
 
 type DocTargetConfig = {
     repoName: string;
@@ -26,6 +27,7 @@ type RepoConfig = {
     name: string;
     docsLocation: "same" | "different";
     sourceBranch: string;
+    excludedPaths: string[];
     targetConfigs: DocTargetConfig[];
 };
 
@@ -42,6 +44,7 @@ export default function RepoConfigModal({ isOpen, onClose, repoName }: RepoConfi
         name: repoName,
         docsLocation: "different",
         sourceBranch: "develop",
+        excludedPaths: [],
         targetConfigs: [
             {
                 repoName: "acme-corp/docs-site",
@@ -112,23 +115,37 @@ export default function RepoConfigModal({ isOpen, onClose, repoName }: RepoConfi
                 <div className="p-6 overflow-y-auto flex-1 space-y-6">
                     <div className="space-y-6">
                         {/* Source Code Section */}
-                        <div className="space-y-3">
+                        <div className="space-y-4">
                             <div className="flex items-center gap-2">
                                 <div className="h-px flex-1 bg-slate-100 dark:bg-slate-800" />
                                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Source Code</span>
                                 <div className="h-px flex-1 bg-slate-100 dark:bg-slate-800" />
                             </div>
-                            <div>
-                                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-500 uppercase tracking-wider mb-2">
-                                    Source Code Branch
-                                </label>
-                                <SearchableSelect
-                                    value={config.sourceBranch}
-                                    onChange={(val) => setConfig({ ...config, sourceBranch: val })}
-                                    placeholder="develop"
-                                    repoFullName={repoName}
-                                    type="branch"
-                                />
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+                                <div className="space-y-2">
+                                    <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-500 uppercase tracking-wider">
+                                        Source Code Branch
+                                    </label>
+                                    <SearchableSelect
+                                        value={config.sourceBranch}
+                                        onChange={(val) => setConfig({ ...config, sourceBranch: val })}
+                                        placeholder="develop"
+                                        repoFullName={repoName}
+                                        type="branch"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-500 uppercase tracking-wider">
+                                        Excluded Paths <span className="text-[10px] opacity-70 font-normal lowercase">(Optional)</span>
+                                    </label>
+                                    <MultiPathSelector
+                                        paths={config.excludedPaths}
+                                        onChange={(val) => setConfig({ ...config, excludedPaths: val })}
+                                        repoFullName={repoName}
+                                        placeholder="e.g. vendor/, internal/"
+                                        helperText="Paths to exclude from entity extraction (tests, assets, internal utilities)"
+                                    />
+                                </div>
                             </div>
                         </div>
 

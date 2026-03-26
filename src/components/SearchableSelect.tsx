@@ -16,6 +16,7 @@ const SearchableSelect = ({ value, onChange, placeholder, repoFullName, type }: 
     const [isOpen, setIsOpen] = useState(false);
     const [suggestions, setSuggestions] = useState<string[]>([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const [owner, repo] = repoFullName.split("/");
 
@@ -38,13 +39,16 @@ const SearchableSelect = ({ value, onChange, placeholder, repoFullName, type }: 
                     }
                 } else {
                     // Folder logic
-                    const isExploration = query.endsWith("/");
-                    const searchPath = isExploration ? query.slice(0, -1) : ""; // If exploring sub-folders, fetch for that path
+                    const lastSlashIndex = query.lastIndexOf("/");
+                    const searchPath = lastSlashIndex !== -1 ? query.slice(0, lastSlashIndex) : "";
+                    const currentFolderQuery = lastSlashIndex !== -1 ? query.slice(lastSlashIndex + 1) : query;
 
                     const res = await fetch(`/api/repos/folders?owner=${owner}&repo=${repo}&path=${encodeURIComponent(searchPath)}`);
                     const data = await res.json();
                     if (Array.isArray(data)) {
-                        setSuggestions(data.slice(0, 5));
+                        const filtered = data
+                            .filter(item => item.toLowerCase().startsWith(currentFolderQuery.toLowerCase()));
+                        setSuggestions(filtered.slice(0, 10));
                     }
                 }
             } catch (error) {
@@ -54,7 +58,7 @@ const SearchableSelect = ({ value, onChange, placeholder, repoFullName, type }: 
             }
         };
 
-        const timer = setTimeout(fetchData, 300);
+        const timer = setTimeout(fetchData, 500);
         return () => clearTimeout(timer);
     }, [query, isOpen, type, owner, repo]);
 
@@ -62,26 +66,51 @@ const SearchableSelect = ({ value, onChange, placeholder, repoFullName, type }: 
         setQuery(value);
     }, [value]);
 
-    // Handle clicks outside to close dropdown
+    // Handle clicks outside to close dropdown and validate
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
                 setIsOpen(false);
+
+                // Validation on "blur" (click outside)
+                if (query && query !== value) {
+                    const trimmedQuery = query.trim();
+                    const lastPart = type === "folder" && trimmedQuery.includes("/") ? trimmedQuery.split("/").pop() || "" : trimmedQuery;
+
+                    const match = suggestions.find(s => s.toLowerCase() === lastPart.toLowerCase());
+                    if (match) {
+                        handleSelect(match);
+                        setError(null);
+                    } else {
+                        setError(`Invalid ${type}. Please select from the list.`);
+                        // If query is not empty and invalid, clear the previously selected value
+                        onChange("");
+                    }
+                } else if (!query && value) {
+                    // If they cleared the input completely, revert to the valid value
+                    setQuery(value);
+                    setError(null);
+                } else {
+                    setError(null);
+                }
             }
         };
         document.addEventListener("mousedown", handleClickOutside);
         return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
+    }, [query, value, suggestions, type]);
 
     const handleSelect = (item: string) => {
-        if (type === "folder" && query.endsWith("/")) {
-            // Append subfolder to existing path
-            onChange(query + item);
+        if (type === "folder") {
+            const lastSlashIndex = query.lastIndexOf("/");
+            const parentPath = lastSlashIndex !== -1 ? query.slice(0, lastSlashIndex + 1) : "";
+            onChange(parentPath + item);
         } else {
             onChange(item);
         }
         setIsOpen(false);
+        setError(null);
     };
+
 
     return (
         <div className="relative w-full" ref={containerRef}>
@@ -91,12 +120,15 @@ const SearchableSelect = ({ value, onChange, placeholder, repoFullName, type }: 
                     value={query}
                     onChange={(e) => {
                         setQuery(e.target.value);
-                        onChange(e.target.value);
+                        setError(null);
                         setIsOpen(true);
                     }}
                     onFocus={() => setIsOpen(true)}
                     placeholder={placeholder}
-                    className="w-full pl-3 pr-10 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all"
+                    className={`w-full pl-3 pr-10 py-2 bg-slate-50 dark:bg-slate-800/50 border rounded-lg text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 font-mono focus:outline-none transition-all ${error
+                        ? "border-red-500 ring-4 ring-red-500/10"
+                        : "border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+                        }`}
                 />
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none text-slate-400 group-hover:text-slate-500">
                     {isLoading ? (
@@ -117,20 +149,14 @@ const SearchableSelect = ({ value, onChange, placeholder, repoFullName, type }: 
                                 className="w-full flex items-center justify-between px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left"
                             >
                                 <span className="font-mono">{item}</span>
-                                {item === value && <Check className="w-3.5 h-3.5 text-blue-500" />}
+                                {(() => {
+                                    const lastSlashIndex = query.lastIndexOf("/");
+                                    const parentPath = lastSlashIndex !== -1 ? query.slice(0, lastSlashIndex + 1) : "";
+                                    const fullPath = type === "folder" ? parentPath + item : item;
+                                    return fullPath === value && <Check className="w-3.5 h-3.5 text-blue-500" />;
+                                })()}
                             </button>
                         ))}
-
-                        {/* Option to keep custom value if it's not in suggestions */}
-                        {!suggestions.includes(query) && query && (
-                            <button
-                                onClick={() => setIsOpen(false)}
-                                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/10 transition-colors text-left border-t border-slate-100 dark:border-slate-800 mt-1"
-                            >
-                                <Plus className="w-3.5 h-3.5" />
-                                <span className="font-medium italic">Use custom: "{query}"</span>
-                            </button>
-                        )}
 
                         {suggestions.length === 0 && !isLoading && !query && (
                             <div className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 italic text-center">
@@ -139,6 +165,12 @@ const SearchableSelect = ({ value, onChange, placeholder, repoFullName, type }: 
                         )}
                     </div>
                 </div>
+            )}
+
+            {error && (
+                <p className="absolute top-full left-0 mt-1 text-[11px] font-medium text-red-500 animate-in fade-in slide-in-from-top-1 duration-200">
+                    {error}
+                </p>
             )}
         </div>
     );

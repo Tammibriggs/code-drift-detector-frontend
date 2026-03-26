@@ -5,6 +5,7 @@ export interface IRepoMapping extends Document {
     codeRepoId: Types.ObjectId;
     docsLocation: "same" | "different";
     sourceBranch: string;
+    excludedPaths: string[];
     targetConfigs: {
         docsRepoId: Types.ObjectId;
         docsDirectory?: string;
@@ -20,6 +21,7 @@ const repoMappingSchema = new Schema<IRepoMapping>(
         codeRepoId: { type: Schema.Types.ObjectId, ref: "Repository", required: true },
         docsLocation: { type: String, enum: ["same", "different"], required: true },
         sourceBranch: { type: String, required: true },
+        excludedPaths: { type: [String], default: [] },
         targetConfigs: [
             {
                 docsRepoId: { type: Schema.Types.ObjectId, ref: "Repository", required: true },
