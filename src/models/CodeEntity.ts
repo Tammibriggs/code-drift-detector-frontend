@@ -9,9 +9,17 @@ export type CodeEntityType =
     | "enum"
     | "endpoint"
     | "cli_command"
-    | "constant"
     | "config_key"
-    | "error_code";
+    | "error_code"
+    | "accessor"; // Sub-resource accessor (class field that instantiates another class)
+
+// Represents a single parameter of a method/function
+export interface ICodeEntityParameter {
+    name: string;
+    type: string | null; // Type annotation if available (null for untyped languages)
+    defaultValue: string | null; // Default value if specified
+    isOptional: boolean;
+}
 
 export interface ICodeEntity extends Document {
     repositoryId: Types.ObjectId;
@@ -24,6 +32,9 @@ export interface ICodeEntity extends Document {
     signature: string; // e.g. "getUserSettings(userId: string): Promise<UserSettings>"
     parentName: string | null; // e.g. class name if this is a method — "UserController"
     isExported: boolean; // Whether the entity is explicitly exported
+    isSupportingType: boolean; // True for interfaces/types/enums (not flagged as undocumented)
+    parameters: ICodeEntityParameter[]; // Ordered list of method/function parameters
+    inheritanceChain: string[]; // Direct parent classes/interfaces, e.g. ["AbstractPage", "Iterable"]
     lastIndexedAt: Date;
     createdAt: Date;
     updatedAt: Date;
@@ -45,9 +56,9 @@ const codeEntitySchema = new Schema<ICodeEntity>(
                 "enum",
                 "endpoint",
                 "cli_command",
-                "constant",
                 "config_key",
                 "error_code",
+                "accessor",
             ],
             required: true,
         },
@@ -57,6 +68,21 @@ const codeEntitySchema = new Schema<ICodeEntity>(
         signature: { type: String, default: "" },
         parentName: { type: String, default: null },
         isExported: { type: Boolean, default: false },
+        isSupportingType: { type: Boolean, default: false },
+        // Ordered parameter list for methods/functions (enables drift detection)
+        parameters: {
+            type: [
+                {
+                    name: { type: String, required: true },
+                    type: { type: String, default: null },
+                    defaultValue: { type: String, default: null },
+                    isOptional: { type: Boolean, default: false },
+                },
+            ],
+            default: [],
+        },
+        // Direct parent classes/interfaces for inheritance-based resolution
+        inheritanceChain: { type: [String], default: [] },
         lastIndexedAt: { type: Date, default: Date.now },
     },
     { timestamps: true }

@@ -8,6 +8,29 @@ export type DocReferenceSource =
     | "config_key"
     | "error_code";
 
+// Broad initial classification of the extracted term (refined by context during reconciliation)
+export type DocReferenceProbableKind =
+    | "callable"    // term() — could be function or method, context determines
+    | "type_like"   // PascalCase — could be class, interface, enum
+    | "accessor"    // Parent.term (no parens) — sub-resource access
+    | "endpoint"    // GET /path, POST /path
+    | "cli_command" // --flag, command names
+    | "unknown";    // Let reconciliation determine
+
+// Drift types detected post-reconciliation
+export type DocReferenceDriftType =
+    | "parameter_count"
+    | "parameter_type"
+    | "typo"
+    | "case_error"
+    | "hierarchy"
+    | "signature";
+
+export interface IDocReferenceDrift {
+    type: DocReferenceDriftType;
+    detail: string; // Human-readable description of the drift
+}
+
 export interface IDocReference extends Document {
     docPageId: Types.ObjectId;
     projectId: Types.ObjectId;
@@ -16,8 +39,11 @@ export interface IDocReference extends Document {
     sectionHeading: string | null; // The nearest heading above the reference
     lineStart: number | null;
     lineEnd: number | null;
+    probableKind: DocReferenceProbableKind | null; // Broad classification from syntax
+    surroundingText: string | null; // ~200 chars around the term for stdlib/LLM filtering
     resolvedEntityId: Types.ObjectId | null; // null = unresolved / stale reference
     isStale: boolean; // True when resolvedEntityId is null after resolution attempt
+    drifts: IDocReferenceDrift[]; // Post-reconciliation documentation drift detections
     creationMethod: "auto_extracted" | "manual";
     linkageReason: string | null; // Why the user added this link (used to guide AI)
     lastResolvedAt: Date | null;
@@ -45,12 +71,34 @@ const docReferenceSchema = new Schema<IDocReference>(
         sectionHeading: { type: String, default: null },
         lineStart: { type: Number, default: null },
         lineEnd: { type: Number, default: null },
+        // Broad classification of the term (callable, type_like, accessor, etc.)
+        probableKind: {
+            type: String,
+            enum: ["callable", "type_like", "accessor", "endpoint", "cli_command", "unknown"],
+            default: null,
+        },
+        // ~200 chars surrounding the term (used ONLY for external ref filter and LLM fallback)
+        surroundingText: { type: String, default: null },
         resolvedEntityId: {
             type: Schema.Types.ObjectId,
             ref: "CodeEntity",
             default: null,
         },
         isStale: { type: Boolean, default: false },
+        // Post-reconciliation drift detections
+        drifts: {
+            type: [
+                {
+                    type: {
+                        type: String,
+                        enum: ["parameter_count", "parameter_type", "typo", "case_error", "hierarchy", "signature"],
+                        required: true,
+                    },
+                    detail: { type: String, required: true },
+                },
+            ],
+            default: [],
+        },
         creationMethod: {
             type: String,
             enum: ["auto_extracted", "manual"],
