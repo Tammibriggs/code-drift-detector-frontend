@@ -31,6 +31,12 @@ export interface IDocReferenceDrift {
     detail: string; // Human-readable description of the drift
 }
 
+export interface IDocReferenceContext {
+    immediate: Types.ObjectId[]; // IDs of other DocReferences in the same term list
+    local: Types.ObjectId[];     // IDs of other DocReferences in the same section
+    global: Types.ObjectId[];    // IDs of other DocReferences in the same page
+}
+
 export interface IDocReference extends Document {
     docPageId: Types.ObjectId;
     projectId: Types.ObjectId;
@@ -40,6 +46,9 @@ export interface IDocReference extends Document {
     lineStart: number | null;
     lineEnd: number | null;
     probableKind: DocReferenceProbableKind | null; // Broad classification from syntax
+    parent: Types.ObjectId | null; // Preceding term in the term list
+    context: IDocReferenceContext;
+    variableName: string | null; // For 'type_like' terms extracted from variable instantiations
     surroundingText: string | null; // ~200 chars around the term for stdlib/LLM filtering
     resolvedEntityId: Types.ObjectId | null; // null = unresolved / stale reference
     isStale: boolean; // True when resolvedEntityId is null after resolution attempt
@@ -77,6 +86,13 @@ const docReferenceSchema = new Schema<IDocReference>(
             enum: ["callable", "type_like", "accessor", "endpoint", "cli_command", "unknown"],
             default: null,
         },
+        parent: { type: Schema.Types.ObjectId, ref: "DocReference", default: null },
+        context: {
+            immediate: [{ type: Schema.Types.ObjectId, ref: "DocReference" }],
+            local: [{ type: Schema.Types.ObjectId, ref: "DocReference" }],
+            global: [{ type: Schema.Types.ObjectId, ref: "DocReference" }],
+        },
+        variableName: { type: String, default: null },
         // ~200 chars surrounding the term (used ONLY for external ref filter and LLM fallback)
         surroundingText: { type: String, default: null },
         resolvedEntityId: {
@@ -116,6 +132,10 @@ docReferenceSchema.index({ docPageId: 1 });
 docReferenceSchema.index({ projectId: 1, isStale: 1 });
 // Find all doc references pointing to a specific code entity (the core TLR lookup)
 docReferenceSchema.index({ resolvedEntityId: 1 });
+// Local context query: all terms in the same section of a doc page (reconciliation)
+docReferenceSchema.index({ docPageId: 1, sectionHeading: 1 });
+// Project-wide lookup for reconciliation
+docReferenceSchema.index({ projectId: 1, docPageId: 1 });
 
 const DocReference =
     mongoose.models.DocReference ||

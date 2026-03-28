@@ -92,6 +92,8 @@ const codeEntitySchema = new Schema<ICodeEntity>(
 codeEntitySchema.index({ repositoryId: 1, filePath: 1 });
 // Fast lookup: "does this entity name exist in this repo?"
 codeEntitySchema.index({ repositoryId: 1, name: 1 });
+// Fast lookup: qualified type resolution (e.g., Core.RequestOptions → name=RequestOptions, parentName=Core)
+codeEntitySchema.index({ repositoryId: 1, name: 1, parentName: 1 });
 codeEntitySchema.index({ projectId: 1 });
 
 const CodeEntity =
