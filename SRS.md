@@ -68,35 +68,23 @@ Use cases:
 
 The system shall focus on the following documentation types:
 
-1. Conceptual documentation
-
-   * Architecture overviews
-   * Feature explanations
-   * System behavior descriptions
-
-2. Task-based guides
+1. Task-based guides
 
    * How-to guides
    * Setup guides
    * Integration walkthroughs
 
-3. Tutorials
+2. Tutorials
 
    * Step-by-step onboarding flows
    * Example-driven learning paths
 
-4. Troubleshooting documentation
-
-   * Error resolution pages
-   * Common failure explanations
-   * Known issues documentation
-
-5. Migration guides
+3. Migration guides
 
    * Version upgrade instructions
    * Deprecation explanations
 
-6. FAQ pages
+4. FAQ pages
 
 The system shall not generate full API reference documentation automatically.
 

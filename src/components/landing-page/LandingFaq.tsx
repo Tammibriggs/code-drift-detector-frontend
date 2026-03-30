@@ -40,24 +40,28 @@ const LandingFaq = () => {
 
                 <div className="space-y-2">
                     <FaqItem
+                        question="Is this all done by AI?"
+                        answer="No. To ensure consistency and accuracy, we use a deterministic-first approach. FluentDocs combines AST-based static analysis, custom filtering heuristics, and LLM fallbacks to map your documentation directly to your codebase. Drifts identified through static analysis are marked as high confidence, while additional drifts identified by our LLM fallback are assigned a medium confidence score."
+                    />
+                    <FaqItem
                         question="Does FluentDocs generate OpenAPI or Swagger specs?"
-                        answer="No. FluentDocs strictly focuses on non-reference documentation such as conceptual guides, onboarding steps, tutorials, and operational runbooks. We complement existing auto-generated reference docs by managing the human-written context around them."
+                        answer="No. FluentDocs strictly focuses on non-reference documentation such as how-to guides, onboarding steps and tutorials. We complement existing auto-generated reference docs by managing the human-written context around them."
+                    />
+                    <FaqItem
+                        question="What types of documentation do you handle?"
+                        answer="For now, we are focused on developer documentation that includes code context—such as tutorials, how-tos, and integration guides. We hope to expand our efforts to other forms of documentation in the future."
+                    />
+                    <FaqItem
+                        question="Does FluentDocs store my source code?"
+                        answer="No. FluentDocs never stores your full source code. We index lightweight code identifiers — function names, endpoint paths, type signatures — to build traceability links between your code and documentation. Documentation page content is indexed for gap detection. All data is encrypted at rest and in transit, and you can revoke access at any time from your GitHub App settings."
                     />
                     <FaqItem
                         question="How does During Release monitoring work?"
-                        answer="FluentDocs connects to your GitHub repositories via a GitHub App. It listens to pull_request events, analyzes diffs, and checks for API signature modifications or breaking changes. If an impact is detected, it posts a PR comment with an AI-generated starter draft for the impacted documentation."
-                    />
-                    <FaqItem
-                        question="Will this replace my technical writers?"
-                        answer="No. FluentDocs is an automated control layer designed to supercharge writers and engineers. By detecting drift and generating starter drafts, writers spend less time hunting down code changes and more time refining narrative and architecture overviews."
+                        answer="FluentDocs connects to your GitHub repositories via a GitHub App. It listens to pull request events, analyzes diffs, and checks for API signature modifications or breaking changes. If an impact is detected, it posts a PR comment with an AI-generated starter draft for the impacted documentation and optionally blocks merge until the drift is resolved."
                     />
                     <FaqItem
                         question="Can it monitor our support tickets?"
                         answer="Yes! Post-release monitoring integrates with Zendesk, Discord, Slack, and Gmail. When it detects a high density of similar inquiries, it triggers a suggestion card in your dashboard to update your FAQs or troubleshooting guides."
-                    />
-                    <FaqItem
-                        question="Does FluentDocs store my source code?"
-                        answer="No. FluentDocs never stores your full source code or clones your repositories. We index lightweight code identifiers — function names, endpoint paths, type signatures — to build traceability links between your code and documentation. Documentation page content is indexed for gap detection. All data is encrypted at rest and in transit, and you can revoke access at any time from your GitHub App settings."
                     />
                 </div>
             </div>

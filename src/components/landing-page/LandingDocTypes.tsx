@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Package, Webhook, BookOpen, Settings2, HelpCircle } from "lucide-react";
+import { Package, BookOpen, Settings2, HelpCircle, Zap } from "lucide-react";
 
 const DOC_TYPES = [
     {
@@ -12,29 +12,29 @@ const DOC_TYPES = [
         hoverClass: "group-hover:text-blue-600 dark:group-hover:text-blue-400"
     },
     {
-        icon: Webhook,
-        title: "API Docs",
-        bgClass: "bg-cyan-50 dark:bg-cyan-500/10",
-        iconClass: "text-cyan-600 dark:text-cyan-400",
-        hoverClass: "group-hover:text-cyan-600 dark:group-hover:text-cyan-400"
+        icon: BookOpen,
+        title: "Tutorials & How-tos",
+        bgClass: "bg-emerald-50 dark:bg-emerald-500/10",
+        iconClass: "text-emerald-600 dark:text-emerald-400",
+        hoverClass: "group-hover:text-emerald-600 dark:group-hover:text-emerald-400"
     },
     {
-        icon: BookOpen,
-        title: "Tutorials & Guides",
+        icon: Zap,
+        title: "Integration Guides",
         bgClass: "bg-indigo-50 dark:bg-indigo-500/10",
         iconClass: "text-indigo-600 dark:text-indigo-400",
         hoverClass: "group-hover:text-indigo-600 dark:group-hover:text-indigo-400"
     },
     {
         icon: Settings2,
-        title: "Config & Deployment",
-        bgClass: "bg-slate-50 dark:bg-slate-500/10",
-        iconClass: "text-slate-600 dark:text-slate-400",
-        hoverClass: "group-hover:text-slate-600 dark:group-hover:text-slate-400"
+        title: "Configuration & Setup",
+        bgClass: "bg-amber-50 dark:bg-amber-500/10",
+        iconClass: "text-amber-600 dark:text-amber-400",
+        hoverClass: "group-hover:text-amber-600 dark:group-hover:text-amber-400"
     },
     {
         icon: HelpCircle,
-        title: "FAQs",
+        title: "Troubleshooting & FAQ",
         bgClass: "bg-rose-50 dark:bg-rose-500/10",
         iconClass: "text-rose-600 dark:text-rose-400",
         hoverClass: "group-hover:text-rose-600 dark:group-hover:text-rose-400"
