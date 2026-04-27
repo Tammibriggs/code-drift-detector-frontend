@@ -13,10 +13,10 @@ export async function POST(req: NextRequest) {
         }
 
         const body = await req.json();
-        const { docPageId, projectId, rawText, sectionHeading, lineStart, lineEnd, resolvedEntityId, linkageReason } = body;
+        const { docPageId, projectId, rawText, sectionHeading, lineStart, lineEnd, resolvedEntityIds, linkageReason } = body;
 
         // Basic validation
-        if (!docPageId || !projectId || !rawText || !resolvedEntityId) {
+        if (!docPageId || !projectId || !rawText || !resolvedEntityIds || !Array.isArray(resolvedEntityIds) || resolvedEntityIds.length === 0) {
             return NextResponse.json(
                 { message: "Missing required fields for manual traceability link" },
                 { status: 422 }
@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
             sectionHeading: sectionHeading || null,
             lineStart: lineStart || null,
             lineEnd: lineEnd || null,
-            resolvedEntityId: new Types.ObjectId(resolvedEntityId),
+            resolvedEntityIds: resolvedEntityIds.map((id: string) => new Types.ObjectId(id)),
             isStale: false,
             creationMethod: "manual",
             linkageReason: linkageReason || null,

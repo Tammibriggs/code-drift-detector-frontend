@@ -1,7 +1,6 @@
 import { Metadata } from "next";
 import LandingNavbar from "@/components/landing-page/LandingNavbar";
 import LandingHero from "@/components/landing-page/LandingHero";
-import LandingDocTypes from "@/components/landing-page/LandingDocTypes";
 import LandingQuote from "@/components/landing-page/LandingQuote";
 import LandingProblem from "@/components/landing-page/LandingProblem";
 import LandingWorkflow from "@/components/landing-page/LandingWorkflow";
@@ -22,12 +21,10 @@ export default function Home() {
       <LandingNavbar />
       <main>
         <LandingHero />
-        <LandingDocTypes />
         <LandingQuote />
         <LandingProblem />
         <LandingWorkflow />
         {/* <LandingTestimonials /> */}
-        <LandingEcosystem />
         {/* <LandingPricing /> */}
         <LandingFaq />
       </main>

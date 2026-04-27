@@ -79,7 +79,7 @@ const AddTraceabilityLinkModal: React.FC<AddTraceabilityLinkModalProps> = ({
                 docPageId,
                 projectId,
                 rawText: selectedText,
-                resolvedEntityId: selectedEntity._id,
+                resolvedEntityIds: [selectedEntity._id],
                 linkageReason: linkageReason.trim() || null,
             };
 

@@ -14,7 +14,7 @@ const LandingProblem = () => {
                     <div className="flex flex-col items-start">
                         <SectionBadge text="The Problem" />
                         <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mt-4 mb-6">
-                            Why did this break? Why are we still answering the same questions?
+                            Why did this break? Why is this still in the docs?
                         </h2>
                         <p className="text-slate-600 dark:text-slate-400 text-lg leading-relaxed mb-8">
                             As release velocity increases, undocumented changes slip into production, causing developer confusion, AI agent failures, and escalating support costs.
@@ -63,15 +63,6 @@ const LandingProblem = () => {
                                     <div>
                                         <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Obsolete Documentation</h3>
                                         <p className="text-slate-600 dark:text-slate-400 text-sm">Documentation continues to reference removed endpoints and deprecated features, causing developers and AI agents to rely on functionality that no longer exists.</p>
-                                    </div>
-                                </div>
-                                <div className="flex gap-4">
-                                    <div className="w-12 h-12 rounded-full bg-cyan-100 dark:bg-cyan-500/10 flex items-center justify-center shrink-0">
-                                        <MessageSquare className="w-6 h-6 text-cyan-600 dark:text-cyan-500" />
-                                    </div>
-                                    <div>
-                                        <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">No Feedback Loop from Real Usage</h3>
-                                        <p className="text-slate-600 dark:text-slate-400 text-sm">Recurring confusion from developers and AI-assisted workflows is never fed back into documentation, causing the same failures to repeat.</p>
                                     </div>
                                 </div>
                             </div>

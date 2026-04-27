@@ -35,6 +35,10 @@ export interface ICodeEntity extends Document {
     isSupportingType: boolean; // True for interfaces/types/enums (not flagged as undocumented)
     parameters: ICodeEntityParameter[]; // Ordered list of method/function parameters
     inheritanceChain: string[]; // Direct parent classes/interfaces, e.g. ["AbstractPage", "Iterable"]
+    aliases: string[]; // Alternative exported names, e.g. ["AuthClient", "Auth"]
+    language: string; // The language the code entity was extracted from
+    packageURI: string | null; // e.g. "@langchain/react" or "langchain_core"
+    associatedType: string | null; // The evaluated type, return type, or class name
     lastIndexedAt: Date;
     createdAt: Date;
     updatedAt: Date;
@@ -83,6 +87,11 @@ const codeEntitySchema = new Schema<ICodeEntity>(
         },
         // Direct parent classes/interfaces for inheritance-based resolution
         inheritanceChain: { type: [String], default: [] },
+        // Alternative exported names (e.g. re-exports, import aliases)
+        aliases: { type: [String], default: [] },
+        language: { type: String, required: true },
+        packageURI: { type: String, default: null },
+        associatedType: { type: String, default: null },
         lastIndexedAt: { type: Date, default: Date.now },
     },
     { timestamps: true }

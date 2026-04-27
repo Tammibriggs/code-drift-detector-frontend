@@ -27,7 +27,7 @@ const LandingWorkflow = () => {
                             <div className="md:text-right md:pr-16 order-2 md:order-1">
                                 <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">1. First Scan</h3>
                                 <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-lg">
-                                    Fix what’s already broken. Our initial scan catches stale references, identifies undocumented public surfaces, detects existing drifts, and computes your initial Documentation Health Score.
+                                    Fix existing documentation debt. Initial scans recover traceability links between documentation and code, leveraging static analysis to catch stale references, identify undocumented public surfaces, detect drifts, and compute an initial Documentation Health Score.
                                 </p>
                             </div>
                             <div className="relative md:static order-1 md:order-2 flex justify-start md:justify-center">
@@ -51,7 +51,7 @@ const LandingWorkflow = () => {
                             <div className="md:text-left md:pl-16 order-2 md:order-3">
                                 <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">2. PR Enforcement</h3>
                                 <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-lg">
-                                    Automatically analyze code diffs in pull requests and detect impacted public APIs. Flag gaps before merge so undocumented changes never reach production.
+                                    Continuous accuracy embedded into your workflow. Automated analysis of pull request diffs identifies exactly which documentation pages are affected by code changes, flagging gaps before merge to ensure no undocumented change reaches production.
                                 </p>
                             </div>
                         </div>
@@ -61,7 +61,7 @@ const LandingWorkflow = () => {
                             <div className="md:text-right md:pr-16 order-2 md:order-1">
                                 <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">3. Context-Aware Drafting</h3>
                                 <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-lg">
-                                    Generate structured draft updates based on code diffs, PR context, deep repository understanding, and Agent instructions. Provide migration guides, revised usage examples, and claims aligned with the actual change.
+                                    Intelligent drift resolution. By combining static analysis signals with repository intelligence, and custom Agent instructions, structured drafts are automatically generated through surgical updates that maintain formatting while ensuring claims align with the actual change.
                                 </p>
                             </div>
                             <div className="relative md:static order-1 md:order-2 flex justify-start md:justify-center">
@@ -71,23 +71,6 @@ const LandingWorkflow = () => {
                                 </div>
                             </div>
                             <div className="hidden md:block order-3" />
-                        </div>
-
-                        {/* Step 4: Signal Detection */}
-                        <div className="relative grid md:grid-cols-[1fr_auto_1fr] items-center gap-8 md:gap-0 group">
-                            <div className="hidden md:block order-1" />
-                            <div className="relative md:static order-1 md:order-2 flex justify-start md:justify-center">
-                                <div className="w-16 h-16 rounded-2xl bg-white dark:bg-slate-900 border-2 border-cyan-500/20 shadow-2xl flex items-center justify-center z-20 group-hover:scale-110 transition-transform duration-300">
-                                    <RefreshCw className="w-8 h-8 text-cyan-600 dark:text-cyan-400" />
-                                    <div className="absolute -inset-2 bg-cyan-500/20 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
-                                </div>
-                            </div>
-                            <div className="md:text-left md:pl-16 order-2 md:order-3">
-                                <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">4. Signal Detection</h3>
-                                <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-lg">
-                                    Monitor GitHub issues and support channels for recurring confusion after release. Correlate user signals with recent code changes and highlight documentation that requires revision.
-                                </p>
-                            </div>
                         </div>
                     </div>
                 </div>

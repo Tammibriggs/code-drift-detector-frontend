@@ -1,5 +1,14 @@
 import mongoose, { Schema, Document, Types } from "mongoose";
 
+export interface IProjectHealthScore {
+    score: number;          // 0-100 composite score
+    grade: string;          // A, B, C, D, F
+    coveragePercent: number; // % of code entities with ≥1 doc reference
+    staleCount: number;     // Obsolete/unresolved doc references
+    driftCount: number;     // Documentation drifts detected
+    lastComputedAt: Date;
+}
+
 export interface IProject extends Document {
     name: string;
     slug: string;
@@ -10,6 +19,7 @@ export interface IProject extends Document {
         defaultEnforcementPolicy: "suggest" | "require";
         defaultSensitivityLevel: "low" | "medium" | "high";
     };
+    healthScore: IProjectHealthScore | null;
     onboardingCompletedAt: Date | null;
     createdAt: Date;
     updatedAt: Date;
@@ -33,6 +43,14 @@ const projectSchema = new Schema<IProject>(
                 enum: ["low", "medium", "high"],
                 default: "medium",
             },
+        },
+        healthScore: {
+            score: { type: Number, default: null },
+            grade: { type: String, default: null },
+            coveragePercent: { type: Number, default: null },
+            staleCount: { type: Number, default: null },
+            driftCount: { type: Number, default: null },
+            lastComputedAt: { type: Date, default: null },
         },
         onboardingCompletedAt: { type: Date, default: null },
     },
