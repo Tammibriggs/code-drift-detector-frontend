@@ -7,6 +7,8 @@ export type CodeEntityType =
     | "interface"
     | "type"
     | "enum"
+    | "property"   // Named field/property in an interface or object type body
+    | "constant"   // Named constant value in an enum body or Python Enum subclass
     | "endpoint"
     | "cli_command"
     | "config_key"
@@ -33,12 +35,14 @@ export interface ICodeEntity extends Document {
     parentName: string | null; // e.g. class name if this is a method — "UserController"
     isExported: boolean; // Whether the entity is explicitly exported
     isSupportingType: boolean; // True for interfaces/types/enums (not flagged as undocumented)
+    isOverloaded: boolean; // True when this function/method has overload signatures (only the implementation is extracted)
     parameters: ICodeEntityParameter[]; // Ordered list of method/function parameters
     inheritanceChain: string[]; // Direct parent classes/interfaces, e.g. ["AbstractPage", "Iterable"]
     aliases: string[]; // Alternative exported names, e.g. ["AuthClient", "Auth"]
+    reExportedFrom: string[]; // Package URIs that re-export this entity, e.g. ["langchain"] for an entity defined in "@langchain/core"
     language: string; // The language the code entity was extracted from
     packageURI: string | null; // e.g. "@langchain/react" or "langchain_core"
-    associatedType: string | null; // The evaluated type, return type, or class name
+    associatedType: string[]; // Evaluated types, return types, or class names
     lastIndexedAt: Date;
     createdAt: Date;
     updatedAt: Date;
@@ -58,6 +62,8 @@ const codeEntitySchema = new Schema<ICodeEntity>(
                 "interface",
                 "type",
                 "enum",
+                "property",
+                "constant",
                 "endpoint",
                 "cli_command",
                 "config_key",
@@ -73,6 +79,8 @@ const codeEntitySchema = new Schema<ICodeEntity>(
         parentName: { type: String, default: null },
         isExported: { type: Boolean, default: false },
         isSupportingType: { type: Boolean, default: false },
+        // True when the function/method is overloaded (implementation with a body, stubs are dropped)
+        isOverloaded: { type: Boolean, default: false },
         // Ordered parameter list for methods/functions (enables drift detection)
         parameters: {
             type: [
@@ -89,9 +97,11 @@ const codeEntitySchema = new Schema<ICodeEntity>(
         inheritanceChain: { type: [String], default: [] },
         // Alternative exported names (e.g. re-exports, import aliases)
         aliases: { type: [String], default: [] },
+        // Other package URIs that re-export this entity (e.g. ["langchain"] for an entity defined in "@langchain/core")
+        reExportedFrom: { type: [String], default: [] },
         language: { type: String, required: true },
         packageURI: { type: String, default: null },
-        associatedType: { type: String, default: null },
+        associatedType: { type: [String], default: [] },
         lastIndexedAt: { type: Date, default: Date.now },
     },
     { timestamps: true }

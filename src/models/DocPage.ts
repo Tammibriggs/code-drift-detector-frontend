@@ -8,6 +8,7 @@ export interface IDocPage extends Document {
     contentHash: string; // Used to detect if the page actually changed upstream
     textContent: string; // The raw markdown text (could be big, but necessary for keyword/semantic search without external vector DB for MVP)
     headings: string[];
+    codeBlockLanguages: string[];
     lastSyncedAt: Date;
     createdAt: Date;
     updatedAt: Date;
@@ -22,6 +23,7 @@ const docPageSchema = new Schema<IDocPage>(
         contentHash: { type: String, required: true },
         textContent: { type: String, default: "" },
         headings: { type: [String], default: [] },
+        codeBlockLanguages: { type: [String], default: [] },
         lastSyncedAt: { type: Date, default: Date.now },
     },
     { timestamps: true }

@@ -15,7 +15,7 @@ export type DocReferenceProbableKind =
     | "accessor"    // Parent.term (no parens) — sub-resource access
     | "endpoint"    // GET /path, POST /path
     | "cli_command" // --flag, command names
-    | "field"       // final segment in a chain (e.g. tool_id in client.auth.tool_id)
+    | "property"       // final segment in a chain (e.g. tool_id in client.auth.tool_id)
     | "unknown";    // Let reconciliation determine
 
 // Drift types detected post-reconciliation
@@ -48,14 +48,17 @@ export interface IDocReference extends Document {
     lineEnd: number | null;
     probableKind: DocReferenceProbableKind | null; // Broad classification from syntax
     codeBlockLanguage: string | null; // The language of the code block if extractionSource is 'code_block'
+    codeBlockTags: string[]; // Raw tags attached to the code block
     parent: Types.ObjectId | null; // Preceding term in the term list
     rootParentId: Types.ObjectId | null; // Root term in the code chain
     context: IDocReferenceContext;
     variableName: string | null; // For 'type_like' terms extracted from variable instantiations
     firstSegment: string | null; // The root namespace or first segment of a dotted reference chain
     surroundingText: string | null; // ~200 chars around the term for stdlib/LLM filtering
-    packageURI: string | null; // The imported package from which the definition originates
+    packageURIs: string[]; // Imported packages from which the definition may originate (multiple for multi-language inline refs)
     isDestructured: boolean; // True if the variable was destructured from its source
+    isVariableResolved: boolean;
+    extractionIndex: number; // Chronological extraction order of the term
     resolvedEntityIds: Types.ObjectId[]; // Empty array = unresolved / stale reference
     isStale: boolean; // True when resolvedEntityIds is empty after resolution attempt
     drifts: IDocReferenceDrift[]; // Post-reconciliation documentation drift detections
@@ -89,10 +92,11 @@ const docReferenceSchema = new Schema<IDocReference>(
         // Broad classification of the term (callable, type_like, accessor, etc.)
         probableKind: {
             type: String,
-            enum: ["callable", "type_like", "accessor", "endpoint", "cli_command", "field", "unknown"],
+            enum: ["callable", "type_like", "accessor", "endpoint", "cli_command", "property", "unknown"],
             default: null,
         },
         codeBlockLanguage: { type: String, default: null },
+        codeBlockTags: { type: [String], default: [] },
         parent: { type: Schema.Types.ObjectId, ref: "DocReference", default: null },
         rootParentId: { type: Schema.Types.ObjectId, ref: "DocReference", default: null },
         context: {
@@ -102,8 +106,10 @@ const docReferenceSchema = new Schema<IDocReference>(
         },
         variableName: { type: String, default: null },
         firstSegment: { type: String, default: null },
-        packageURI: { type: String, default: null },
+        packageURIs: { type: [String], default: [] },
         isDestructured: { type: Boolean, default: false },
+        isVariableResolved: { type: Boolean, default: false },
+        extractionIndex: { type: Number, required: true },
         // ~200 chars surrounding the term (used ONLY for external ref filter and LLM fallback)
         surroundingText: { type: String, default: null },
         resolvedEntityIds: {
