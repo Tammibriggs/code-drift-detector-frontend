@@ -4,8 +4,6 @@ import LandingHero from "@/components/landing-page/LandingHero";
 import LandingQuote from "@/components/landing-page/LandingQuote";
 import LandingProblem from "@/components/landing-page/LandingProblem";
 import LandingWorkflow from "@/components/landing-page/LandingWorkflow";
-import LandingTestimonials from "@/components/landing-page/LandingTestimonials";
-import LandingEcosystem from "@/components/landing-page/LandingEcosystem";
 import LandingPricing from "@/components/landing-page/LandingPricing";
 import LandingFaq from "@/components/landing-page/LandingFaq";
 import LandingFooter from "@/components/landing-page/LandingFooter";
@@ -24,7 +22,6 @@ export default function Home() {
         <LandingQuote />
         <LandingProblem />
         <LandingWorkflow />
-        {/* <LandingTestimonials /> */}
         {/* <LandingPricing /> */}
         <LandingFaq />
       </main>

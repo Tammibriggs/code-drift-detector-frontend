@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document, Types } from "mongoose";
+import { v4 as uuidv4 } from 'uuid';
 
 export type DocReferenceSource =
     | "code_block"
@@ -38,7 +39,8 @@ export interface IDocReferenceContext {
     global: Types.ObjectId[];    // IDs of other DocReferences in the same page
 }
 
-export interface IDocReference extends Document {
+export interface IDocReference extends Document<string> {
+    _id: string;
     docPageId: Types.ObjectId;
     projectId: Types.ObjectId;
     rawText: string; // The exact text extracted, e.g. "getUserSettings(userId)"
@@ -46,6 +48,9 @@ export interface IDocReference extends Document {
     sectionHeading: string | null; // The nearest heading above the reference
     lineStart: number | null;
     lineEnd: number | null;
+    charStart: number | null;
+    charEnd: number | null;
+    nameCharEnd: number | null;
     probableKind: DocReferenceProbableKind | null; // Broad classification from syntax
     codeBlockLanguage: string | null; // The language of the code block if extractionSource is 'code_block'
     codeBlockTags: string[]; // Raw tags attached to the code block
@@ -71,6 +76,7 @@ export interface IDocReference extends Document {
 
 const docReferenceSchema = new Schema<IDocReference>(
     {
+        _id: { type: String, default: () => uuidv4() },
         docPageId: { type: Schema.Types.ObjectId, ref: "DocPage", required: true },
         projectId: { type: Schema.Types.ObjectId, ref: "Project", required: true },
         rawText: { type: String, required: true },
@@ -89,6 +95,8 @@ const docReferenceSchema = new Schema<IDocReference>(
         sectionHeading: { type: String, default: null },
         lineStart: { type: Number, default: null },
         lineEnd: { type: Number, default: null },
+        charStart: { type: Number, default: null },
+        charEnd: { type: Number, default: null },
         // Broad classification of the term (callable, type_like, accessor, etc.)
         probableKind: {
             type: String,
@@ -139,7 +147,7 @@ const docReferenceSchema = new Schema<IDocReference>(
         linkageReason: { type: String, default: null },
         lastResolvedAt: { type: Date, default: null },
     },
-    { timestamps: true }
+    { timestamps: true, _id: false }
 );
 
 // Find all references in a doc page

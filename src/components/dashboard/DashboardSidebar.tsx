@@ -20,29 +20,14 @@ import {
 
 const NAV_ITEMS = [
     {
-        name: "Overview",
+        name: "Documentation",
         href: "/dashboard",
         icon: LayoutDashboard
-    },
-    {
-        name: "Analytics",
-        href: "/dashboard/analytics",
-        icon: BarChart3
     },
     {
         name: "Repositories",
         href: "/dashboard/repositories",
         icon: FolderGit2
-    },
-    {
-        name: "Integrations",
-        href: "/dashboard/integrations",
-        icon: Plug
-    },
-    {
-        name: "Agent Instructions",
-        href: "/dashboard/instructions",
-        icon: Bot
     },
     {
         name: "Team",

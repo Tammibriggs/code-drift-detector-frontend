@@ -1,25 +1,47 @@
 "use client";
 
-import React, { useState } from "react";
-import { Check, ArrowRight, ArrowLeft } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Check, ArrowRight, ArrowLeft, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import Button from "@/components/Button";
 import StepInstallApp from "@/components/onboarding/StepInstallApp";
-import StepRepoMapping, { RepoConfig } from "@/components/onboarding/StepRepoMapping";
-import StepFirstScan from "@/components/onboarding/StepFirstScan";
+import StepRepoMapping, { RepoConfig, DocTargetConfig } from "@/components/onboarding/StepRepoMapping";
 
 const STEPS = [
     { number: 1, label: "Install App", description: "Connect GitHub" },
     { number: 2, label: "Repositories", description: "Select & map repos" },
-    { number: 3, label: "First Scan", description: "See results" },
 ];
 
 const OnboardingSteps = () => {
     const [currentStep, setCurrentStep] = useState(1);
     const [completedSteps, setCompletedSteps] = useState<number[]>([]);
+    const [isSaving, setIsSaving] = useState(false);
+    const [isCheckingStatus, setIsCheckingStatus] = useState(true);
+    const router = useRouter();
 
     // Lifted State
     const [isAppInstalled, setIsAppInstalled] = useState(false);
     const [repos, setRepos] = useState<RepoConfig[]>([]);
+    const [targetConfigs, setTargetConfigs] = useState<DocTargetConfig[]>([]);
+
+    useEffect(() => {
+        const checkOnboardingStatus = async () => {
+            try {
+                const res = await fetch("/api/project");
+                if (res.ok) {
+                    const project = await res.json();
+                    if (project.onboardingCompletedAt || project.initialScanStatus?.status === "complete") {
+                        router.replace("/dashboard");
+                        return; // Keep loading spinner active while redirecting
+                    }
+                }
+            } catch (err) {
+                console.error("Failed to check onboarding status:", err);
+            }
+            setIsCheckingStatus(false);
+        };
+        checkOnboardingStatus();
+    }, [router]);
 
     const isStepValid = () => {
         switch (currentStep) {
@@ -29,24 +51,20 @@ const OnboardingSteps = () => {
                 const selectedRepos = repos.filter((r) => r.selected);
                 if (selectedRepos.length === 0) return false;
 
-                // All selected repos must have a valid configuration
-                return selectedRepos.every((repo) => {
-                    // Must have at least one target config
-                    if (repo.targetConfigs.length === 0) return false;
-
-                    // Must have source branch
-                    if (!repo.sourceBranch) return false;
-
-                    // Every target config must have the appropriate branch or directory based on location
-                    return repo.targetConfigs.every((tc) => {
-                        if (repo.docsLocation === "same") {
-                            return !!tc.docsDirectory;
-                        } else {
-                            return !!tc.docsBranch;
-                        }
-                    });
+                // All selected repos must have a valid configuration (e.g. source branch)
+                const reposValid = selectedRepos.every((repo) => {
+                    return !!repo.sourceBranch;
                 });
-            case 3:
+
+                if (!reposValid) return false;
+
+                // If any selected repo has "different" location, targetConfigs must be non-empty and valid
+                const hasDifferent = selectedRepos.some(repo => repo.docsLocation === "different");
+                if (hasDifferent) {
+                    if (targetConfigs.length === 0) return false;
+                    return targetConfigs.every(tc => !!tc.docsBranch);
+                }
+
                 return true;
             default:
                 return true;
@@ -57,7 +75,7 @@ const OnboardingSteps = () => {
 
     const goToNext = () => {
         if (isContinueDisabled) return;
-        if (currentStep < 3) {
+        if (currentStep < 2) {
             setCompletedSteps((prev) =>
                 prev.includes(currentStep) ? prev : [...prev, currentStep]
             );
@@ -68,6 +86,32 @@ const OnboardingSteps = () => {
     const goToPrev = () => {
         if (currentStep > 1) {
             setCurrentStep((prev) => prev - 1);
+        }
+    };
+
+    const handleFinish = async () => {
+        if (isContinueDisabled || isSaving) return;
+        setIsSaving(true);
+
+        try {
+            const selectedRepos = repos.filter((r) => r.selected);
+            const response = await fetch("/api/repos/mapping", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ repos: selectedRepos, targetConfigs }),
+            });
+
+            if (!response.ok) {
+                const data = await response.json();
+                throw new Error(data.message || "Failed to save repository mappings.");
+            }
+
+            // Redirect immediately to dashboard
+            router.push("/dashboard");
+        } catch (error: any) {
+            console.error("Error saving repository mapping:", error);
+            alert(error.message || "Failed to finish configuration.");
+            setIsSaving(false);
         }
     };
 
@@ -85,14 +129,23 @@ const OnboardingSteps = () => {
                     <StepRepoMapping
                         repos={repos}
                         setRepos={setRepos}
+                        targetConfigs={targetConfigs}
+                        setTargetConfigs={setTargetConfigs}
                     />
                 );
-            case 3:
-                return <StepFirstScan repos={repos} />;
             default:
                 return null;
         }
     };
+
+    if (isCheckingStatus) {
+        return (
+            <div className="flex flex-col items-center justify-center min-h-screen gap-4">
+                <Loader2 className="w-10 h-10 animate-spin text-blue-600" />
+                <p className="text-slate-500 dark:text-slate-400 text-sm animate-pulse font-medium">Checking onboarding status...</p>
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen flex flex-col">
@@ -195,7 +248,7 @@ const OnboardingSteps = () => {
                         )}
                     </div>
                     <div className="flex items-center gap-3">
-                        {currentStep < 3 ? (
+                        {currentStep < 2 ? (
                             <Button
                                 variant="primary"
                                 onClick={goToNext}
@@ -205,8 +258,12 @@ const OnboardingSteps = () => {
                                 <ArrowRight className="w-4 h-4" />
                             </Button>
                         ) : (
-                            <Button variant="glow">
-                                Go to Dashboard
+                            <Button
+                                variant="glow"
+                                onClick={handleFinish}
+                                disabled={isContinueDisabled || isSaving}
+                            >
+                                {isSaving ? "Saving..." : "Go to Dashboard"}
                                 <ArrowRight className="w-4 h-4" />
                             </Button>
                         )}

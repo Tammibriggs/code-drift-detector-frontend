@@ -9,6 +9,15 @@ export interface IProjectHealthScore {
     lastComputedAt: Date;
 }
 
+export interface IInitialScanStatus {
+    status: "idle" | "pending" | "running" | "complete" | "error";
+    progress: number;       // 0–100
+    phase: "indexing_code" | "extracting_docs" | "extracting_references" | "reconciling" | "upserting_references" | "done" | "error";
+    startedAt: Date | null;
+    completedAt: Date | null;
+    error: string | null;
+}
+
 export interface IProject extends Document {
     name: string;
     slug: string;
@@ -20,6 +29,7 @@ export interface IProject extends Document {
         defaultSensitivityLevel: "low" | "medium" | "high";
     };
     healthScore: IProjectHealthScore | null;
+    initialScanStatus: IInitialScanStatus;
     onboardingCompletedAt: Date | null;
     createdAt: Date;
     updatedAt: Date;
@@ -51,6 +61,18 @@ const projectSchema = new Schema<IProject>(
             staleCount: { type: Number, default: null },
             driftCount: { type: Number, default: null },
             lastComputedAt: { type: Date, default: null },
+        },
+        initialScanStatus: {
+            status: {
+                type: String,
+                enum: ["idle", "pending", "running", "complete", "error"],
+                default: "idle",
+            },
+            progress: { type: Number, default: 0 },
+            phase: { type: String, default: null },
+            startedAt: { type: Date, default: null },
+            completedAt: { type: Date, default: null },
+            error: { type: String, default: null },
         },
         onboardingCompletedAt: { type: Date, default: null },
     },

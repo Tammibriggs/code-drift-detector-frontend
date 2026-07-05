@@ -1,11 +1,22 @@
 import mongoose, { Schema, Document, Types } from "mongoose";
 
-export interface IRepoMapping extends Document {
-    projectId: Types.ObjectId;
+// Configuration that is unique per source code repo within the mapping
+export interface ISourceConfig {
     codeRepoId: Types.ObjectId;
-    docsLocation: "same" | "different";
     sourceBranch: string;
     excludedPaths: string[];
+    docsLocation: "same" | "different";
+    // Only populated when docsLocation === "same"
+    docsDirectory?: string;
+}
+
+export interface IRepoMapping extends Document {
+    projectId: Types.ObjectId;
+    // All source code repos that feed into the same public docs
+    codeRepoIds: Types.ObjectId[];
+    // Per-repo source configurations (one entry per codeRepoId)
+    sourceConfigs: ISourceConfig[];
+    // Shared documentation targets (used when docsLocation === "different")
     targetConfigs: {
         docsRepoId: Types.ObjectId;
         docsDirectory?: string;
@@ -15,13 +26,22 @@ export interface IRepoMapping extends Document {
     updatedAt: Date;
 }
 
+const sourceConfigSchema = new Schema<ISourceConfig>(
+    {
+        codeRepoId: { type: Schema.Types.ObjectId, ref: "Repository", required: true },
+        sourceBranch: { type: String, required: true },
+        excludedPaths: { type: [String], default: [] },
+        docsLocation: { type: String, enum: ["same", "different"], required: true },
+        docsDirectory: { type: String, default: "" },
+    },
+    { _id: false } // Sub-documents don't need their own _id
+);
+
 const repoMappingSchema = new Schema<IRepoMapping>(
     {
         projectId: { type: Schema.Types.ObjectId, ref: "Project", required: true },
-        codeRepoId: { type: Schema.Types.ObjectId, ref: "Repository", required: true },
-        docsLocation: { type: String, enum: ["same", "different"], required: true },
-        sourceBranch: { type: String, required: true },
-        excludedPaths: { type: [String], default: [] },
+        codeRepoIds: [{ type: Schema.Types.ObjectId, ref: "Repository" }],
+        sourceConfigs: [sourceConfigSchema],
         targetConfigs: [
             {
                 docsRepoId: { type: Schema.Types.ObjectId, ref: "Repository", required: true },
@@ -33,9 +53,8 @@ const repoMappingSchema = new Schema<IRepoMapping>(
     { timestamps: true }
 );
 
-// A code repo can only have one mapping within a specific project
-repoMappingSchema.index({ projectId: 1, codeRepoId: 1 }, { unique: true });
-repoMappingSchema.index({ projectId: 1 });
+// One mapping document per project (MVP: all repos share a single mapping)
+repoMappingSchema.index({ projectId: 1 }, { unique: true });
 
 const RepoMapping =
     mongoose.models.RepoMapping ||

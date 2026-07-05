@@ -25,84 +25,13 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
-/* So those this mean I should have both an instructions.md file for freeform instructions and a .yml file for versioning and other structured configurations?
+/* .cm-editor .cm-content {
+  font-family: ui-sans-serif, system-ui, sans-serif !important;
+  font-size: 1rem !important;
+  line-height: 1.8 !important;
+}
 
-Should the .YML cofigurations be set on the code or docs repo? Cocidering the repository mapptings @beautifulMention .  In the mappings described in the SRS, I am not seeing one kind of relationship, were a single code repository maps to different docs repositories. Is this not possible or do companies not do this at all.
-
-In the event that a developer adds a change that should result in the creation of a new version of the docs and they did not include the invisible HTML comments (or a standard YAML block). According to my platforms behaviour:  
-
-# 3-Tier Automation
-
-## Tier 1 — Inline PR Comment (Default Behavior)
-
-When detecting a documentation gap:
-
-* Post a structured comment in the code PR:
-
-  * “Potential undocumented API change detected.”
-  * “Suggested doc updates available.”
-  * “Create draft PR? [One-click action]”
-
-This keeps context inside the workflow without auto-writing to repos.
-
-This should be your MVP default.
-
----
-
-## Tier 2 — One-Click Draft PR Creation (Recommended Default After Trust)
-
-When user clicks:
-
-* Create draft PR in docs repo
-* Clearly mark as:
-
-  * `generated-by-platform`
-  * `draft`
-  * includes change explanation
-  * includes confidence score
-
-Draft only. Never merge automatically.
-
-This is powerful and still safe.
-
----
-
-## Tier 3 — Auto Draft PR (Opt-in Only)
-
-For mature teams:
-
-Policy:
-
-```yaml
-automation:
-  create_draft_on_gap: true
-  only_on_breaking: true
-  confidence_threshold: 0.85
-```
-
-Conditions:
-
-* Breaking change detected
-* High confidence match to docs page
-* Version mapping known
-
-Then:
-
-* Auto-create draft PR
-* Notify responsible doc owner
-
-Never auto-merge.
-
----
-
-# Long-Term Vision
-
-* Block merge if:
-
-  * Breaking change detected
-  * No migration guide
-  * Policy requires docs
-
-After the developer realizes, how can they fix it. 
-
-Also, what do you think of my platforms behaviour? */
+.cm-editor .cm-line {
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+} */

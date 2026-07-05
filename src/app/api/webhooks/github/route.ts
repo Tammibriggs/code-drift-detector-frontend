@@ -106,10 +106,19 @@ async function handlePullRequestEvent(payload: any) {
 
     // 3. Check for documentation impact on open/sync
     if (["opened", "synchronize", "reopened"].includes(action)) {
-        const mapping = await RepoMapping.findOne({ codeRepoId: dbRepo._id });
+        const mapping = await RepoMapping.findOne({ codeRepoIds: dbRepo._id });
 
-        if (!mapping || !mapping.targetConfigs || mapping.targetConfigs.length === 0) {
+        if (!mapping) {
             console.log(`[Pull Request] No mappings configured for ${repo.full_name}.`);
+            return;
+        }
+
+        const sourceConfig = mapping.sourceConfigs.find(
+            (sc) => sc.codeRepoId.toString() === dbRepo._id.toString()
+        );
+
+        if (!sourceConfig) {
+            console.log(`[Pull Request] No source config found for ${repo.full_name} in mapping.`);
             return;
         }
 
@@ -123,9 +132,9 @@ async function handlePullRequestEvent(payload: any) {
         });
 
         // Check if the PR is targeting the configured source branch
-        const isTargetingSourceBranch = pr.base.ref === mapping.sourceBranch;
+        const isTargetingSourceBranch = pr.base.ref === sourceConfig.sourceBranch;
         const hasImpact = isTargetingSourceBranch && diffFilesResult.data.length > 0;
-        const impactedPaths = isTargetingSourceBranch ? [`branch: ${mapping.sourceBranch}`] : [];
+        const impactedPaths = isTargetingSourceBranch ? [`branch: ${sourceConfig.sourceBranch}`] : [];
 
         if (hasImpact) {
             console.log(`[Pull Request] Documentation impact detected for paths: ${impactedPaths.join(", ")}`);
