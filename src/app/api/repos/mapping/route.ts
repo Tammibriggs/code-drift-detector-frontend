@@ -274,7 +274,7 @@ export async function POST(req: NextRequest) {
         };
 
         const qstashBaseUrl = process.env.QSTASH_URL;
-        const receiverBaseUrl = process.env.QSTASH_RECEIVER_BASE_URL || process.env.NEXT_PUBLIC_AGENT_URL || "http://localhost:3001";
+        const receiverBaseUrl = process.env.QSTASH_RECEIVER_BASE_URL || process.env.NEXT_PUBLIC_ENGINE_URL || "http://localhost:3001";
         const receiverUrl = `${receiverBaseUrl}/scan/execute`;
 
         let scanEnqueueError: string | null = null;

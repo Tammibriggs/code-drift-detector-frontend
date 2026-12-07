@@ -69,10 +69,10 @@ const StepInstallApp = ({ isInstalled, setIsInstalled }: StepInstallAppProps) =>
             {/* Step Header */}
             <div>
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-                    Install the FluentDocs GitHub App
+                    Install the DocAnchor GitHub App
                 </h2>
                 <p className="text-slate-500 dark:text-slate-400 leading-relaxed max-w-2xl">
-                    FluentDocs connects to your GitHub organization to monitor pull requests, detect API changes, and generate documentation suggestions automatically.
+                    DocAnchor connects to your GitHub organization to monitor pull requests, detect API changes, and generate documentation suggestions automatically.
                 </p>
             </div>
 
@@ -89,7 +89,7 @@ const StepInstallApp = ({ isInstalled, setIsInstalled }: StepInstallAppProps) =>
                                 Connect your GitHub organization
                             </h3>
                             <p className="text-sm text-slate-500 dark:text-slate-400 mb-8 max-w-md">
-                                You&apos;ll be redirected to GitHub to authorize and install the FluentDocs app on your selected repositories.
+                                You&apos;ll be redirected to GitHub to authorize and install the DocAnchor app on your selected repositories.
                             </p>
                             <Button
                                 variant="primary"
@@ -97,7 +97,7 @@ const StepInstallApp = ({ isInstalled, setIsInstalled }: StepInstallAppProps) =>
                                 onClick={handleInstall}
                             >
                                 <Github className="w-5 h-5" />
-                                Install FluentDocs on GitHub
+                                Install DocAnchor on GitHub
                                 <ExternalLink className="w-4 h-4 ml-1 opacity-50" />
                             </Button>
                         </div>

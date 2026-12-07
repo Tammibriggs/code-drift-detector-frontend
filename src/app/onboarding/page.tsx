@@ -2,9 +2,9 @@ import { Metadata } from "next";
 import OnboardingSteps from "@/components/onboarding/OnboardingSteps";
 
 export const metadata: Metadata = {
-    title: "Set Up FluentDocs | Onboarding",
+    title: "Set Up DocAnchor | Onboarding",
     description:
-        "Configure FluentDocs in minutes. Connect GitHub, select repositories, and start detecting documentation gaps.",
+        "Configure DocAnchor in minutes. Connect GitHub, select repositories, and start detecting documentation gaps.",
 };
 
 export default function OnboardingPage() {

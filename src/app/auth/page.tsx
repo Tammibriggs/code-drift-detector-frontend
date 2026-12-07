@@ -33,14 +33,14 @@ export default function AuthPage() {
                     <div className="text-center mb-10">
                         <div className="inline-flex items-center justify-center w-14 h-14 bg-white dark:bg-slate-950 rounded-2xl mb-4 shadow-lg shadow-slate-200/50 dark:shadow-none border border-slate-100 dark:border-slate-800 overflow-hidden">
                             <Image
-                                src="/fluent-docs-icon.png"
-                                alt="FluentDocs Icon"
+                                src="/docanchor-icon.png"
+                                alt="DocAnchor Icon"
                                 width={40}
                                 height={40}
                                 className="object-contain"
                             />
                         </div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Welcome to FluentDocs</h1>
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Welcome to DocAnchor</h1>
                         <p className="text-slate-500 dark:text-slate-400 mt-2">
                             Stop documentation drift. Start your free trial.
                         </p>
@@ -96,7 +96,7 @@ export default function AuthPage() {
 
                 {/* Footer */}
                 <p className="text-center mt-8 text-[11px] text-slate-500 dark:text-slate-500 px-6">
-                    By continuing, you agree to FluentDocs' {" "}
+                    By continuing, you agree to DocAnchor's {" "}
                     <Link href="/terms" className="underline hover:text-slate-800 dark:hover:text-slate-300">Terms of Service</Link> and {" "}
                     <Link href="/privacy" className="underline hover:text-slate-800 dark:hover:text-slate-300">Privacy Policy</Link>.
                 </p>

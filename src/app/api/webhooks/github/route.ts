@@ -81,7 +81,7 @@ async function handlePullRequestEvent(payload: any) {
     // 1. Find the repository in our DB
     const dbRepo = await Repository.findOne({ fullName: repo.full_name, isMocked: false });
     if (!dbRepo) {
-        console.log(`[Pull Request] Repo ${repo.full_name} not monitored by FluentDocs.`);
+        console.log(`[Pull Request] Repo ${repo.full_name} not monitored by DocAnchor.`);
         return;
     }
 
@@ -147,7 +147,7 @@ async function handlePullRequestEvent(payload: any) {
                     owner: repo.owner.login,
                     repo: repo.name,
                     issue_number: pr.number,
-                    body: `👋 **FluentDocs Detected Documentation Impact**\n\nThis PR modifies code in watched paths (\`${impactedPaths.join("`, `")}\`). \n\nPlease ensure your documentation is updated to reflect these changes. FluentDocs will generate suggestions on the dashboard.`
+                    body: `👋 **DocAnchor Detected Documentation Impact**\n\nThis PR modifies code in watched paths (\`${impactedPaths.join("`, `")}\`). \n\nPlease ensure your documentation is updated to reflect these changes. DocAnchor will generate suggestions on the dashboard.`
                 });
             }
 

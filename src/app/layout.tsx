@@ -15,10 +15,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FluentDocs | Release Safety & Documentation Infrastructure",
-  description: "FluentDocs is an automated control layer that monitors PRs and support signals to prevent documentation debt.",
+  title: "DocAnchor | Release Safety & Documentation Infrastructure",
+  description: "DocAnchor is an automated control layer that monitors PRs and support signals to prevent documentation debt.",
   icons: {
-    icon: "/fluent-docs-icon.png",
+    icon: "/docanchor-icon.png",
   },
 };
 

@@ -64,14 +64,14 @@ export default function DashboardSidebar({
                     <Link href="/dashboard" className="flex items-center gap-2">
                         <div className="w-8 h-8 flex items-center justify-center shrink-0">
                             <Image
-                                src="/fluent-docs-icon.png"
-                                alt="FluentDocs Icon"
+                                src="/docanchor-icon.png"
+                                alt="DocAnchor Icon"
                                 width={24}
                                 height={24}
                                 className="object-contain"
                             />
                         </div>
-                        <span className="font-bold text-lg text-slate-900 dark:text-white tracking-tight">FluentDocs</span>
+                        <span className="font-bold text-lg text-slate-900 dark:text-white tracking-tight">DocAnchor</span>
                     </Link>
                     <button
                         onClick={() => setIsOpen(false)}
@@ -150,7 +150,7 @@ export default function DashboardSidebar({
                         />
                         <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-slate-900 dark:text-white truncate">Tammi Briggs</p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">tammi@fluentdocs.ai</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">tammi@example.com</p>
                         </div>
                         <LogOut className="w-4 h-4 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 shrink-0" />
                     </button>

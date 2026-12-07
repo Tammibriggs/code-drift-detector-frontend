@@ -47,10 +47,10 @@ export default function TeamPage() {
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
                             {[
-                                { name: "Tammi Briggs", email: "tammi@fluentdocs.ai", role: "Owner", joined: "Oct 12, 2025" },
-                                { name: "John Doe", email: "john@fluentdocs.ai", role: "Admin", joined: "Nov 4, 2025" },
-                                { name: "Sarah Smith", email: "sarah@fluentdocs.ai", role: "Editor", joined: "Dec 1, 2025" },
-                                { name: "Mike Chen", email: "mike@fluentdocs.ai", role: "Viewer", joined: "Jan 15, 2026" },
+                                { name: "Tammi Briggs", email: "tammi@example.com", role: "Owner", joined: "Oct 12, 2025" },
+                                { name: "John Doe", email: "john@example.com", role: "Admin", joined: "Nov 4, 2025" },
+                                { name: "Sarah Smith", email: "sarah@example.com", role: "Editor", joined: "Dec 1, 2025" },
+                                { name: "Mike Chen", email: "mike@example.com", role: "Viewer", joined: "Jan 15, 2026" },
                             ].map((user, i) => (
                                 <tr key={i} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition-colors">
                                     <td className="px-6 py-4">

@@ -36,7 +36,7 @@ export default function DashboardLayout({
                             <Menu className="w-6 h-6" />
                         </button>
                         <div className="mx-auto font-bold text-lg text-slate-900 dark:text-white">
-                            FluentDocs
+                            DocAnchor
                         </div>
                         <div className="w-6" /> {/* Spacer for centering */}
                     </header>

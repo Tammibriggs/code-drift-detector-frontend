@@ -9,15 +9,15 @@ const LandingFooter = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4 pt-8 border-t border-slate-200 dark:border-slate-900">
                 <div className="flex items-center gap-2">
                     <Image
-                        src="/fluent-docs-icon.png"
-                        alt="FluentDocs Icon"
+                        src="/docanchor-icon.png"
+                        alt="DocAnchor Icon"
                         width={25}
                         height={25}
                     />
-                    <span className="text-slate-900 dark:text-slate-300 font-semibold">FluentDocs</span>
+                    <span className="text-slate-900 dark:text-slate-300 font-semibold">DocAnchor</span>
                 </div>
                 <div className="text-slate-500 dark:text-slate-600 text-sm">
-                    © {new Date().getFullYear()} FluentDocs AI. All rights reserved.
+                    © {new Date().getFullYear()} DocAnchor AI. All rights reserved.
                 </div>
                 <div className="flex gap-6 text-slate-400 dark:text-slate-500">
                     <a

@@ -9,8 +9,8 @@ import LandingFaq from "@/components/landing-page/LandingFaq";
 import LandingFooter from "@/components/landing-page/LandingFooter";
 
 export const metadata: Metadata = {
-  title: "FluentDocs | Release Safety & Documentation Infrastructure",
-  description: "FluentDocs is an automated control layer that monitors PRs and support signals to prevent documentation debt. Ship code with confidence.",
+  title: "DocAnchor | Release Safety & Documentation Infrastructure",
+  description: "DocAnchor is an automated control layer that monitors PRs and support signals to prevent documentation debt. Ship code with confidence.",
 };
 
 export default function Home() {

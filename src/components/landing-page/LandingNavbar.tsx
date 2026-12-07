@@ -38,13 +38,13 @@ const LandingNavbar = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                 <Link href="/" className="flex items-center gap-3 group">
                     <Image
-                        src="/fluent-docs-icon.png"
-                        alt="FluentDocs Icon"
+                        src="/docanchor-icon.png"
+                        alt="DocAnchor Icon"
                         width={32}
                         height={32}
                     />
                     <span className="font-bold text-xl tracking-tight text-slate-900 dark:text-white">
-                        FluentDocs
+                        DocAnchor
                     </span>
                 </Link>
                 <div className="hidden md:flex items-center gap-8">

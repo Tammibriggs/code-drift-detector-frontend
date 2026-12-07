@@ -41,23 +41,23 @@ const LandingFaq = () => {
                 <div className="space-y-2">
                     <FaqItem
                         question="Is this all done by AI?"
-                        answer="No. To ensure consistency and accuracy, we use a deterministic-first approach. FluentDocs combines AST-based static analysis, custom filtering heuristics, and LLM fallbacks to map your documentation directly to your codebase. Drifts identified through static analysis are marked as high confidence, while additional drifts identified by our LLM are assigned a medium or low confidence score."
+                        answer="No. To ensure consistency and accuracy, we use a deterministic-first approach. DocAnchor combines AST-based static analysis, custom filtering heuristics, and LLM fallbacks to map your documentation directly to your codebase. Drifts identified through static analysis are marked as high confidence, while additional drifts identified by our LLM are assigned a medium or low confidence score."
                     />
                     {/* <FaqItem
-                        question="Does FluentDocs generate OpenAPI or Swagger specs?"
-                        answer="No. FluentDocs strictly focuses on non-reference documentation such as how-to guides, onboarding steps and tutorials. We complement existing auto-generated reference docs by managing the human-written context around them."
+                        question="Does DocAnchor generate OpenAPI or Swagger specs?"
+                        answer="No. DocAnchor strictly focuses on non-reference documentation such as how-to guides, onboarding steps and tutorials. We complement existing auto-generated reference docs by managing the human-written context around them."
                     /> */}
                     <FaqItem
                         question="What types of documentation do you handle?"
                         answer="We focus on developer documentation with code context, such as tutorials, how-tos, and configurations. While we don't strictly exclude other types, Architecture, Design, and Security documents often require a broader system-level knowledge that extends beyond source code analysis."
                     />
                     <FaqItem
-                        question="Does FluentDocs store my source code?"
-                        answer="No. FluentDocs never stores your full source code. We index lightweight code identifiers — function names, endpoint paths, type signatures — to build traceability links between your code and documentation. Documentation page content is indexed for gap detection. All data is encrypted at rest and in transit, and you can revoke access at any time from your GitHub App settings."
+                        question="Does DocAnchor store my source code?"
+                        answer="No. DocAnchor never stores your full source code. We index lightweight code identifiers — function names, endpoint paths, type signatures — to build traceability links between your code and documentation. Documentation page content is indexed for gap detection. All data is encrypted at rest and in transit, and you can revoke access at any time from your GitHub App settings."
                     />
                     {/* <FaqItem
                         question="How does During Release monitoring work?"
-                        answer="FluentDocs connects to your GitHub repositories via a GitHub App. It listens to pull request events, analyzes diffs, and checks for API signature modifications or breaking changes. If an impact is detected, it posts a PR comment with an AI-generated starter draft for the impacted documentation and optionally blocks merge until the drift is resolved."
+                        answer="DocAnchor connects to your GitHub repositories via a GitHub App. It listens to pull request events, analyzes diffs, and checks for API signature modifications or breaking changes. If an impact is detected, it posts a PR comment with an AI-generated starter draft for the impacted documentation and optionally blocks merge until the drift is resolved."
                     />
                      */}
                 </div>

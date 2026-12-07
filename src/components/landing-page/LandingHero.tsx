@@ -72,7 +72,7 @@ const LandingHero = () => {
                 </h1>
 
                 <p className="max-w-2xl mx-auto text-lg lg:text-xl text-slate-600 dark:text-slate-400 mb-10 leading-relaxed font-medium">
-                    FluentDocs ensures fast-moving engineering teams never ship features without accurate documentation by detecting drifts in pull requests and suggesting surgical updates.
+                    DocAnchor ensures fast-moving engineering teams never ship features without accurate documentation by detecting drifts in pull requests and suggesting surgical updates.
                 </p>
 
                 {/* Auth CTAs */}

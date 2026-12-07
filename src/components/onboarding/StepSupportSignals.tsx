@@ -73,7 +73,7 @@ const StepSupportSignals = () => {
                     </span>
                 </div>
                 <p className="text-slate-500 dark:text-slate-400 leading-relaxed max-w-2xl">
-                    Connect external channels so FluentDocs can detect post-release documentation drift from support conversations and tickets. You can always add these later.
+                    Connect external channels so DocAnchor can detect post-release documentation drift from support conversations and tickets. You can always add these later.
                 </p>
             </div>
 
